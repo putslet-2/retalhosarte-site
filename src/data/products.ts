@@ -46,13 +46,44 @@ const realImagesBySlug: Record<string, string> = {
   "leao-em-amigurumi": "/products/leao-em-amigurumi.png",
 };
 
-export const products: Product[] = (raw as Omit<Product, "image" | "description">[]).map(
-  (p) => ({
+// Produtos novos que ainda não estão na planilha do Mercado Livre — adicionados
+// manualmente. Preço é uma estimativa (baseada em peças de complexidade
+// parecida) até a Retalhos & Arte confirmar o valor definitivo.
+const manualProducts: Product[] = [
+  {
+    slug: "elefante-em-amigurumi",
+    title: "Elefante Em Amigurumi",
+    category: "Bichinhos e Bonecas",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-ELEFANTE",
+    image: "/products/elefante-em-amigurumi.png",
+    description:
+      "Amigurumi feito à mão em crochê, com acabamento cuidadoso e materiais de qualidade. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  },
+  {
+    slug: "macaquinho-em-amigurumi",
+    title: "Macaquinho Em Amigurumi",
+    category: "Bichinhos e Bonecas",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-MACAQUINHO",
+    image: "/products/macaquinho-em-amigurumi.png",
+    description:
+      "Amigurumi feito à mão em crochê, com acabamento cuidadoso e materiais de qualidade. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  },
+];
+
+export const products: Product[] = [
+  ...(raw as Omit<Product, "image" | "description">[]).map((p) => ({
     ...p,
     image: realImagesBySlug[p.slug] ?? "/products/placeholder.svg",
     description: descriptionsByCategory[p.category] ?? descriptionsByCategory.Outros,
-  })
-);
+  })),
+  ...manualProducts,
+];
 
 export const categories: string[] = Array.from(
   new Set(products.map((p) => p.category))
