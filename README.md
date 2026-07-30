@@ -1,36 +1,102 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Retalhos & Arte — site + loja online
 
-## Getting Started
+Site para venda dos amigurumis (bichinhos, bonecos e presépios de crochê),
+com catálogo de produtos e checkout via Mercado Pago (Pix, cartão e boleto).
 
-First, run the development server:
+## Rodando localmente
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra [http://localhost:3000](http://localhost:3000) (se a porta 3000 estiver
+ocupada por outro projeto, o Next avisa no terminal qual porta ele usou).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Como os produtos foram carregados
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Os 29 produtos do catálogo vieram das planilhas que o Mercado Livre gera em
+"Anunciar em lote" (`Anuncios-*.xlsx` e `Fichas_tecnicas-*.xlsx`). Os dados
+brutos processados estão em [`src/data/products-raw.json`](src/data/products-raw.json)
+e o catálogo final (com descrições e categorias) em
+[`src/data/products.ts`](src/data/products.ts).
 
-## Learn More
+**O que falta preencher:**
 
-To learn more about Next.js, take a look at the following resources:
+- **Fotos reais.** Hoje todo produto usa um desenho placeholder
+  (`public/products/placeholder.svg`) porque as planilhas do Mercado Livre não
+  trazem as imagens. Para adicionar as fotos de verdade:
+  1. Coloque os arquivos de imagem em `public/products/` (ex:
+     `emilia-em-amigurumi.jpg`).
+  2. Em `src/data/products.ts`, troque a linha `image: "/products/placeholder.svg"`
+     para apontar para o arquivo certo de cada produto (pode fazer um `switch`
+     por `slug` ou adicionar o caminho da imagem direto no JSON).
+- **Descrições reais.** As descrições atuais são um texto genérico por
+  categoria. Se vocês tiverem descrições mais detalhadas de cada peça, me
+  mandem que eu troco.
+- **Produtos novos ou descontinuados.** Se a sogra criar produtos novos no
+  Mercado Livre, é só gerar a planilha de novo (Mercado Livre > Anúncios >
+  Anunciar em lote > Baixar planilha) e me mandar — eu atualizo o catálogo.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Configurando o Mercado Pago
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+O checkout usa o **Checkout Pro** do Mercado Pago (Pix, cartão e boleto).
 
-## Deploy on Vercel
+1. Crie/acesse a conta do Mercado Pago que vai receber os pagamentos (pode
+   ser a mesma conta que ela já usa para vender no Mercado Livre).
+2. Acesse [mercadopago.com.br/developers/panel/app](https://www.mercadopago.com.br/developers/panel/app)
+   e crie uma aplicação.
+3. Em "Credenciais de teste", copie o **Access Token de teste** (começa com
+   `TEST-`).
+4. Copie `.env.local.example` para `.env.local` e cole o Access Token em
+   `MP_ACCESS_TOKEN`.
+5. Rode `npm run dev` e teste uma compra completa — com credenciais de teste,
+   o Mercado Pago mostra um checkout de mentirinha onde dá pra "aprovar" ou
+   "recusar" o pagamento sem usar dinheiro real.
+6. Quando estiver tudo certo, troque pelo **Access Token de produção** (começa
+   com `APP_USR-`), tanto localmente quanto nas variáveis de ambiente do
+   serviço onde o site for publicado.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Sobre o webhook (confirmação de pagamento)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Quando um pagamento muda de status, o Mercado Pago chama
+`/api/webhook/mercadopago` ([src/app/api/webhook/mercadopago/route.ts](src/app/api/webhook/mercadopago/route.ts)).
+Hoje essa rota só imprime o resultado no log do servidor — o suficiente para
+conferir que a integração funciona, mas **não é o bastante para tocar o
+negócio de verdade**. Antes de vender de verdade, vale trocar o `console.log`
+por algo como:
+
+- Enviar um e-mail ou mensagem de WhatsApp avisando sobre o novo pedido, ou
+- Salvar o pedido em uma planilha (Google Sheets) ou banco de dados simples.
+
+Posso implementar qualquer uma dessas opções — é só decidir qual fica mais
+fácil de acompanhar no dia a dia.
+
+## Publicando o site e configurando o domínio (retalhosarte.com.br)
+
+O jeito mais simples de publicar um site Next.js é o [Vercel](https://vercel.com)
+(feito pela mesma empresa do Next.js, tem plano gratuito):
+
+1. Suba este projeto para um repositório no GitHub.
+2. Em [vercel.com/new](https://vercel.com/new), importe o repositório.
+3. Nas configurações do projeto na Vercel, adicione as variáveis de ambiente
+   `MP_ACCESS_TOKEN` (com o Access Token de produção) e `NEXT_PUBLIC_SITE_URL`
+   (com `https://retalhosarte.com.br`).
+4. Depois do primeiro deploy, em Project Settings → Domains, adicione
+   `retalhosarte.com.br` e siga as instruções — a Vercel mostra os registros
+   DNS (geralmente um registro tipo `A` ou `CNAME`) que precisam ser
+   cadastrados onde o domínio foi comprado (Registro.br, GoDaddy, etc.).
+5. Volte no painel do Mercado Pago e, se necessário, atualize a URL de
+   notificação/callback para usar o domínio final.
+
+Se vocês ainda não compraram o domínio, o [registro.br](https://registro.br)
+é o registrador oficial para domínios `.com.br` (~R$40/ano).
+
+## Estrutura do projeto
+
+- `src/data/products.ts` — catálogo de produtos.
+- `src/app/produtos` — listagem e página de cada produto.
+- `src/app/carrinho` — carrinho de compras (guardado no navegador).
+- `src/app/api/checkout` — cria a preferência de pagamento no Mercado Pago.
+- `src/app/api/webhook/mercadopago` — recebe a confirmação de pagamento.
+- `src/app/checkout/{sucesso,pendente,falha}` — páginas de retorno do checkout.

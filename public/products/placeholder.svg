@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <rect width="400" height="400" fill="#f3e6d8"/>
+  <circle cx="200" cy="160" r="70" fill="#e3b8a0"/>
+  <circle cx="200" cy="270" r="90" fill="#e3b8a0"/>
+  <circle cx="170" cy="150" r="10" fill="#5c4033"/>
+  <circle cx="230" cy="150" r="10" fill="#5c4033"/>
+  <path d="M175 185 Q200 200 225 185" stroke="#5c4033" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="140" cy="120" r="22" fill="#e3b8a0"/>
+  <circle cx="260" cy="120" r="22" fill="#e3b8a0"/>
+  <text x="200" y="360" font-family="Georgia, serif" font-size="18" fill="#8a6d5a" text-anchor="middle">foto em breve</text>
+</svg>
