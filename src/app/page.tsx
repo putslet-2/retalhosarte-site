@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ProductCard } from "@/components/ProductCard";
-import { categories, products } from "@/data/products";
+import { getCategories, getProducts } from "@/data/products";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [products, categories] = await Promise.all([getProducts(), getCategories()]);
   const featured = products.slice(0, 6);
 
   return (

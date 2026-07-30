@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/lib/cart-context";
-import { formatPrice } from "@/data/products";
+import { formatPrice } from "@/data/product-types";
 
 export function CartView() {
   const { items, removeItem, updateQuantity, totalPrice } = useCart();

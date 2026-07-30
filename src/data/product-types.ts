@@ -1,0 +1,25 @@
+export type ProductOption = {
+  label: string;
+  price: number;
+  mlItemId: string;
+};
+
+export type Product = {
+  id: string;
+  slug: string;
+  title: string;
+  category: string;
+  priceFrom: number;
+  priceTo: number;
+  options: ProductOption[];
+  mlItemId: string;
+  image: string;
+  description: string;
+};
+
+export function formatPrice(value: number): string {
+  return value.toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  });
+}

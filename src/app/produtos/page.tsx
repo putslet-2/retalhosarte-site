@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ProductCard } from "@/components/ProductCard";
-import { categories, products } from "@/data/products";
+import { getCategories, getProducts } from "@/data/products";
 
 export const metadata = {
   title: "Produtos — Retalhos & Arte",
@@ -12,6 +12,7 @@ export default async function ProdutosPage({
   searchParams: Promise<{ categoria?: string }>;
 }) {
   const { categoria } = await searchParams;
+  const [products, categories] = await Promise.all([getProducts(), getCategories()]);
   const filtered = categoria ? products.filter((p) => p.category === categoria) : products;
 
   return (

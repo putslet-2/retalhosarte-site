@@ -1,0 +1,77 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  category    String
+  priceFrom   Float
+  priceTo     Float
+  mlItemId    String
+  image       String
+  description String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  options    ProductOption[]
+  orderItems OrderItem[]
+}
+
+model ProductOption {
+  id       String @id @default(cuid())
+  label    String
+  price    Float
+  mlItemId String @unique
+
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId String
+}
+
+model Customer {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  phone     String
+  createdAt DateTime @default(now())
+
+  orders Order[]
+}
+
+model Order {
+  id             String   @id @default(cuid())
+  status         String   @default("pending") // pending | approved | rejected | cancelled | refunded
+  totalAmount    Float
+  mpPreferenceId String?
+  mpPaymentId    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  customer   Customer @relation(fields: [customerId], references: [id])
+  customerId String
+
+  items OrderItem[]
+}
+
+model OrderItem {
+  id          String @id @default(cuid())
+  title       String
+  optionLabel String?
+  price       Float
+  quantity    Int
+
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId String
+
+  product   Product? @relation(fields: [productId], references: [id])
+  productId String?
+}

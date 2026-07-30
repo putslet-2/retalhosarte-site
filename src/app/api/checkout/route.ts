@@ -1,8 +1,8 @@
-import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { Preference } from "mercadopago";
 import { getMercadoPagoClient, getSiteUrl } from "@/lib/mercadopago";
 import { resolveCartKey } from "@/data/products";
+import { prisma } from "@/lib/db";
 
 type CheckoutRequestItem = { key: string; quantity: number };
 type CheckoutRequest = {
@@ -27,28 +27,45 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Dados do comprador incompletos." }, { status: 400 });
   }
 
-  const mpItems = [];
+  const resolvedItems = [];
   for (const item of items) {
     if (!item.key || !Number.isInteger(item.quantity) || item.quantity < 1) {
       return NextResponse.json({ error: "Item de carrinho inválido." }, { status: 400 });
     }
-    const resolved = resolveCartKey(item.key);
+    const resolved = await resolveCartKey(item.key);
     if (!resolved) {
       return NextResponse.json(
         { error: `Produto não encontrado: ${item.key}` },
         { status: 400 }
       );
     }
-    mpItems.push({
-      id: resolved.mlItemId,
-      title: resolved.optionLabel
-        ? `${resolved.title} (${resolved.optionLabel})`
-        : resolved.title,
-      quantity: item.quantity,
-      unit_price: resolved.price,
-      currency_id: "BRL",
-    });
+    resolvedItems.push({ ...resolved, quantity: item.quantity });
   }
+
+  const totalAmount = resolvedItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
+
+  const customer = await prisma.customer.upsert({
+    where: { email: buyer.email },
+    update: { name: buyer.name, phone: buyer.phone },
+    create: { name: buyer.name, email: buyer.email, phone: buyer.phone },
+  });
+
+  const order = await prisma.order.create({
+    data: {
+      customerId: customer.id,
+      totalAmount,
+      status: "pending",
+      items: {
+        create: resolvedItems.map((i) => ({
+          productId: i.productId,
+          title: i.title,
+          optionLabel: i.optionLabel,
+          price: i.price,
+          quantity: i.quantity,
+        })),
+      },
+    },
+  });
 
   const siteUrl = getSiteUrl();
   const accessToken = process.env.MP_ACCESS_TOKEN;
@@ -58,9 +75,15 @@ export async function POST(request: Request) {
     const preference = new Preference(client);
     const response = await preference.create({
       body: {
-        items: mpItems,
+        items: resolvedItems.map((i) => ({
+          id: i.mlItemId,
+          title: i.optionLabel ? `${i.title} (${i.optionLabel})` : i.title,
+          quantity: i.quantity,
+          unit_price: i.price,
+          currency_id: "BRL",
+        })),
         payer: { name: buyer.name, email: buyer.email },
-        external_reference: randomUUID(),
+        external_reference: order.id,
         back_urls: {
           success: `${siteUrl}/checkout/sucesso`,
           pending: `${siteUrl}/checkout/pendente`,
@@ -72,12 +95,18 @@ export async function POST(request: Request) {
       },
     });
 
+    await prisma.order.update({
+      where: { id: order.id },
+      data: { mpPreferenceId: response.id },
+    });
+
     const isTestCredential = accessToken?.startsWith("TEST-");
     const initPoint = isTestCredential ? response.sandbox_init_point : response.init_point;
 
     return NextResponse.json({ initPoint });
   } catch (error) {
     console.error("Erro ao criar preferência no Mercado Pago:", error);
+    await prisma.order.update({ where: { id: order.id }, data: { status: "cancelled" } });
     const message = error instanceof Error ? error.message : "Erro desconhecido.";
     return NextResponse.json({ error: message }, { status: 500 });
   }

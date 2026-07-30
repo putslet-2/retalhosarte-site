@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { formatPrice, type Product } from "@/data/products";
+import { formatPrice, type Product } from "@/data/product-types";
 
 export function ProductCard({ product }: { product: Product }) {
   const priceLabel =

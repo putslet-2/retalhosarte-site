@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart-context";
-import { formatPrice, type Product } from "@/data/products";
+import { formatPrice, type Product } from "@/data/product-types";
 
 export function AddToCartForm({ product }: { product: Product }) {
   const { addItem } = useCart();

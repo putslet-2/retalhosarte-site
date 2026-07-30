@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { Payment } from "mercadopago";
 import { getMercadoPagoClient } from "@/lib/mercadopago";
+import { prisma } from "@/lib/db";
 
 /**
  * Mercado Pago chama essa rota (IPN/webhook) quando o status de um pagamento muda.
- * Hoje isso só registra o evento no log do servidor. Antes de operar de verdade,
- * troque o console.log por uma notificação real (e-mail, WhatsApp, planilha, etc.)
- * — veja o README para sugestões.
+ * Atualiza o pedido correspondente no banco (Order.status / Order.mpPaymentId).
+ * Antes de operar de verdade, vale trocar/complementar isso com uma notificação
+ * real (e-mail, WhatsApp) — veja o README para sugestões.
  */
 export async function POST(request: Request) {
   const url = new URL(request.url);
@@ -28,6 +29,19 @@ export async function POST(request: Request) {
       payer_email: payment.payer?.email,
       transaction_amount: payment.transaction_amount,
     });
+
+    const orderId = payment.external_reference;
+    if (orderId && payment.status) {
+      const order = await prisma.order.findUnique({ where: { id: orderId } });
+      if (order) {
+        await prisma.order.update({
+          where: { id: orderId },
+          data: { status: payment.status, mpPaymentId: String(payment.id) },
+        });
+      } else {
+        console.warn(`[mercadopago webhook] pedido não encontrado: ${orderId}`);
+      }
+    }
   } catch (error) {
     console.error("[mercadopago webhook] erro ao buscar pagamento:", error);
   }
