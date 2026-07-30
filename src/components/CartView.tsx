@@ -6,11 +6,51 @@ import { useState } from "react";
 import { useCart } from "@/lib/cart-context";
 import { formatPrice } from "@/data/product-types";
 
+type AppliedCoupon = { code: string; discountAmount: number };
+
 export function CartView() {
   const { items, removeItem, updateQuantity, totalPrice } = useCart();
   const [buyer, setBuyer] = useState({ name: "", email: "", phone: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [couponLoading, setCouponLoading] = useState(false);
+
+  const discount = appliedCoupon?.discountAmount ?? 0;
+  const finalTotal = Math.max(totalPrice - discount, 0);
+
+  async function handleApplyCoupon() {
+    setCouponError(null);
+    if (!couponInput.trim()) return;
+    setCouponLoading(true);
+    try {
+      const res = await fetch("/api/coupon/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: couponInput, subtotal: totalPrice }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.valid) {
+        setAppliedCoupon(null);
+        setCouponError(data.error || "Cupom inválido.");
+        return;
+      }
+      setAppliedCoupon({ code: data.code, discountAmount: data.discountAmount });
+    } catch {
+      setCouponError("Não foi possível validar o cupom agora.");
+    } finally {
+      setCouponLoading(false);
+    }
+  }
+
+  function handleRemoveCoupon() {
+    setAppliedCoupon(null);
+    setCouponInput("");
+    setCouponError(null);
+  }
 
   async function handleCheckout() {
     setError(null);
@@ -26,6 +66,7 @@ export function CartView() {
         body: JSON.stringify({
           items: items.map((i) => ({ key: i.key, quantity: i.quantity })),
           buyer,
+          couponCode: appliedCoupon?.code,
         }),
       });
       if (!res.ok) {
@@ -91,9 +132,54 @@ export function CartView() {
       </div>
 
       <div className="rounded-xl border border-[#e8d9c8] bg-white p-4 h-fit">
-        <div className="flex justify-between text-lg font-semibold text-[#5c4630]">
-          <span>Total</span>
-          <span>{formatPrice(totalPrice)}</span>
+        <div>
+          <label className="text-sm font-medium text-[#5c4630]">Cupom de desconto</label>
+          {appliedCoupon ? (
+            <div className="mt-1 flex items-center justify-between rounded-lg bg-[#f3e6d8] px-3 py-2 text-sm">
+              <span className="font-medium text-[#5c4630]">{appliedCoupon.code} aplicado</span>
+              <button
+                onClick={handleRemoveCoupon}
+                className="text-[#a08769] hover:text-red-700"
+              >
+                Remover
+              </button>
+            </div>
+          ) : (
+            <div className="mt-1 flex gap-2">
+              <input
+                placeholder="Código do cupom"
+                value={couponInput}
+                onChange={(e) => setCouponInput(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleApplyCoupon()}
+                className="min-w-0 flex-1 rounded-lg border border-[#e8d9c8] px-3 py-2 text-sm"
+              />
+              <button
+                onClick={handleApplyCoupon}
+                disabled={couponLoading}
+                className="shrink-0 rounded-lg border border-[#7a4a2b] px-3 py-2 text-sm font-medium text-[#7a4a2b] hover:bg-[#f3e6d8] disabled:opacity-60"
+              >
+                {couponLoading ? "..." : "Aplicar"}
+              </button>
+            </div>
+          )}
+          {couponError && <p className="mt-1 text-xs text-red-700">{couponError}</p>}
+        </div>
+
+        <div className="mt-4 flex flex-col gap-1 border-t border-[#e8d9c8] pt-4">
+          <div className="flex justify-between text-sm text-[#7a6249]">
+            <span>Subtotal</span>
+            <span>{formatPrice(totalPrice)}</span>
+          </div>
+          {appliedCoupon && (
+            <div className="flex justify-between text-sm text-[#7a4a2b]">
+              <span>Desconto ({appliedCoupon.code})</span>
+              <span>-{formatPrice(discount)}</span>
+            </div>
+          )}
+          <div className="flex justify-between text-lg font-semibold text-[#5c4630]">
+            <span>Total</span>
+            <span>{formatPrice(finalTotal)}</span>
+          </div>
         </div>
 
         <div className="mt-4 flex flex-col gap-3">

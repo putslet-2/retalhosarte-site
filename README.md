@@ -22,10 +22,11 @@ O site usa [Prisma](https://www.prisma.io) com um banco **SQLite local**
 (arquivo `dev.db`, criado automaticamente — não precisa instalar nada). Ele
 guarda três coisas:
 
-- **Produtos** (`Product` / `ProductOption`) — o catálogo da loja.
+- **Produtos** (`Product` / `ProductOption` / `ProductImage`) — o catálogo da loja.
 - **Clientes** (`Customer`) — nome, e-mail e telefone de quem compra.
 - **Pedidos** (`Order` / `OrderItem`) — cada compra feita no site, com status
   do pagamento (`pending`, `approved`, `rejected`, etc.) e os itens comprados.
+- **Cupons** (`Coupon`) — códigos de desconto (veja a seção "Cupons de desconto").
 
 O schema fica em [`prisma/schema.prisma`](prisma/schema.prisma).
 
@@ -88,6 +89,28 @@ a variável de ambiente — me avise quando for a hora que eu ajusto:
 4. Configurar a variável `DATABASE_URL` (connection string do Postgres) tanto
    local quanto no painel da Vercel.
 
+## Cupons de desconto
+
+Já tem um cupom de exemplo: **BEMVINDA10** (10% de desconto, sem validade nem
+limite de usos).
+
+Para criar, editar ou desativar cupons, abra o **Prisma Studio** (`npm run
+db:studio`) e mexa na tabela `Coupon`:
+
+- `code` — o código que a cliente digita (ex: `NATAL15`). Fica sempre em
+  maiúsculas.
+- `type` — `percent` (porcentagem) ou `fixed` (valor fixo em reais).
+- `value` — `10` em `percent` = 10% de desconto; `10` em `fixed` = R$10 de
+  desconto.
+- `active` — desmarque pra desativar um cupom sem precisar apagar.
+- `maxUses` — limite de vezes que o cupom pode ser usado (deixe vazio para sem
+  limite).
+- `expiresAt` — data de validade (deixe vazio para não expirar).
+
+O desconto é sempre conferido de novo no servidor na hora de fechar a compra
+(o valor que aparece no carrinho é só uma prévia) — então não tem como
+"forçar" um desconto maior editando a página no navegador.
+
 ## Configurando o Mercado Pago
 
 O checkout usa o **Checkout Pro** do Mercado Pago (Pix, cartão e boleto).
@@ -146,6 +169,7 @@ Se vocês ainda não compraram o domínio, o [registro.br](https://registro.br)
 - `src/lib/db.ts` — conexão com o banco (Prisma Client).
 - `src/app/produtos` — listagem e página de cada produto.
 - `src/app/carrinho` — carrinho de compras (guardado no navegador).
+- `src/lib/coupons.ts` — validação de cupom de desconto (usada pelo carrinho e pelo checkout).
 - `src/app/api/checkout` — cria o pedido no banco + a preferência de pagamento no Mercado Pago.
 - `src/app/api/webhook/mercadopago` — recebe a confirmação de pagamento e atualiza o pedido.
 - `src/app/checkout/{sucesso,pendente,falha}` — páginas de retorno do checkout.

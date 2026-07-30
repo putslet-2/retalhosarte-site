@@ -41,6 +41,14 @@ async function main() {
   }
 
   console.log(`Seed concluído: ${created} produto(s) criado(s), ${skipped} já existiam (mantidos).`);
+
+  // Cupom de exemplo, só pra já dar pra testar o fluxo de desconto.
+  // Crie/edite outros cupons direto no Prisma Studio (tabela Coupon).
+  await prisma.coupon.upsert({
+    where: { code: "BEMVINDA10" },
+    update: {},
+    create: { code: "BEMVINDA10", type: "percent", value: 10, active: true },
+  });
 }
 
 main()

@@ -62,6 +62,8 @@ model Order {
   id             String   @id @default(cuid())
   status         String   @default("pending") // pending | approved | rejected | cancelled | refunded
   totalAmount    Float
+  couponCode     String?
+  discountAmount Float    @default(0)
   mpPreferenceId String?
   mpPaymentId    String?
   createdAt      DateTime @default(now())
@@ -71,6 +73,18 @@ model Order {
   customerId String
 
   items OrderItem[]
+}
+
+model Coupon {
+  id        String    @id @default(cuid())
+  code      String    @unique
+  type      String // "percent" | "fixed"
+  value     Float // 10 = 10% (percent) ou R$10 (fixed)
+  active    Boolean   @default(true)
+  maxUses   Int? // vazio = sem limite
+  usedCount Int       @default(0)
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
 }
 
 model OrderItem {

@@ -2,12 +2,14 @@ import { NextResponse } from "next/server";
 import { Preference } from "mercadopago";
 import { getMercadoPagoClient, getSiteUrl } from "@/lib/mercadopago";
 import { resolveCartKey } from "@/data/products";
+import { validateCoupon, incrementCouponUsage } from "@/lib/coupons";
 import { prisma } from "@/lib/db";
 
 type CheckoutRequestItem = { key: string; quantity: number };
 type CheckoutRequest = {
   items: CheckoutRequestItem[];
   buyer: { name: string; email: string; phone: string };
+  couponCode?: string;
 };
 
 export async function POST(request: Request) {
@@ -18,7 +20,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Corpo da requisição inválido." }, { status: 400 });
   }
 
-  const { items, buyer } = body;
+  const { items, buyer, couponCode } = body;
 
   if (!Array.isArray(items) || items.length === 0) {
     return NextResponse.json({ error: "Carrinho vazio." }, { status: 400 });
@@ -42,7 +44,21 @@ export async function POST(request: Request) {
     resolvedItems.push({ ...resolved, quantity: item.quantity });
   }
 
-  const totalAmount = resolvedItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
+  const subtotal = resolvedItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
+
+  let discountAmount = 0;
+  let validCouponCode: string | null = null;
+  if (couponCode) {
+    const result = await validateCoupon(couponCode, subtotal);
+    if (!result.valid) {
+      return NextResponse.json({ error: result.error }, { status: 400 });
+    }
+    discountAmount = result.discountAmount;
+    validCouponCode = result.code;
+  }
+
+  const totalAmount = Math.max(subtotal - discountAmount, 0);
+  const discountRatio = subtotal > 0 ? discountAmount / subtotal : 0;
 
   const customer = await prisma.customer.upsert({
     where: { email: buyer.email },
@@ -54,6 +70,8 @@ export async function POST(request: Request) {
     data: {
       customerId: customer.id,
       totalAmount,
+      couponCode: validCouponCode,
+      discountAmount,
       status: "pending",
       items: {
         create: resolvedItems.map((i) => ({
@@ -67,6 +85,10 @@ export async function POST(request: Request) {
     },
   });
 
+  if (validCouponCode) {
+    await incrementCouponUsage(validCouponCode);
+  }
+
   const siteUrl = getSiteUrl();
   const accessToken = process.env.MP_ACCESS_TOKEN;
 
@@ -79,7 +101,7 @@ export async function POST(request: Request) {
           id: i.mlItemId,
           title: i.optionLabel ? `${i.title} (${i.optionLabel})` : i.title,
           quantity: i.quantity,
-          unit_price: i.price,
+          unit_price: Math.round(i.price * (1 - discountRatio) * 100) / 100,
           currency_id: "BRL",
         })),
         payer: { name: buyer.name, email: buyer.email },
