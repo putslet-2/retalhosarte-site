@@ -107,8 +107,8 @@ const descriptionsBySlug: Record<string, string> = {
     "Presépio completo em crochê, com 6 peças feitas à mão para montar a cena do Natal por inteiro, com todo o cuidado e fofura do amigurumi. Feito sob encomenda.",
   "fantoche-girafa-em-amigurumi":
     "Fantoche de girafa feito à mão em crochê, prontinho para animar a hora da história. Uma peça fofa e educativa para estimular a imaginação dos pequenos. Feito sob encomenda. (Preço estimado — a confirmar.)",
-  "fantoche-ovelha-em-amigurumi":
-    "Fantoche de ovelhinha feito à mão em crochê, macio e branquinho, perfeito para brincadeiras de faz de conta. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "fantoche-elefante-em-amigurumi":
+    "Fantoche de elefante feito à mão em crochê, macio e branquinho, com orelhonas cheias de charme. Perfeito para brincadeiras de faz de conta. Feito sob encomenda. (Preço estimado — a confirmar.)",
   "coelha-em-amigurumi":
     "Coelhinha feita à mão em crochê, com orelhas compridas, laço e vestidinho rosa. Uma peça delicada e cheia de charme para presentear. Feita sob encomenda. (Preço estimado — a confirmar.)",
 };
@@ -150,14 +150,14 @@ const manualProducts: SeedProduct[] = [
     description: "",
   },
   {
-    slug: "fantoche-ovelha-em-amigurumi",
-    title: "Fantoche Ovelha Em Amigurumi",
+    slug: "fantoche-elefante-em-amigurumi",
+    title: "Fantoche Elefante Em Amigurumi",
     category: "Fantoches e Marionetes",
     priceFrom: 150,
     priceTo: 150,
     options: [],
-    mlItemId: "CUSTOM-FANTOCHE-OVELHA",
-    image: "/products/fantoche-ovelha-em-amigurumi.jpg",
+    mlItemId: "CUSTOM-FANTOCHE-ELEFANTE",
+    image: "/products/fantoche-elefante-em-amigurumi.jpg",
     description: "",
   },
   {
