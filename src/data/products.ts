@@ -42,6 +42,8 @@ const descriptionsByCategory: Record<string, string> = {
 const realImagesBySlug: Record<string, string> = {
   "presepio-em-amigurumi-4-pecas": "/products/presepio-em-amigurumi-4-pecas.png",
   "girafinha-em-amigurumi": "/products/girafinha-em-amigurumi.png",
+  "girafa-da-linha-safari-em-amigurumi": "/products/girafa-da-linha-safari-em-amigurumi.png",
+  "leao-em-amigurumi": "/products/leao-em-amigurumi.png",
 };
 
 export const products: Product[] = (raw as Omit<Product, "image" | "description">[]).map(
