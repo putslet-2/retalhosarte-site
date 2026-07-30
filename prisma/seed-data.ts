@@ -1,0 +1,149 @@
+import rawProducts from "../src/data/products-raw.json";
+
+type RawOption = { label: string; price: number; mlItemId: string };
+type RawProduct = {
+  slug: string;
+  title: string;
+  category: string;
+  priceFrom: number;
+  priceTo: number;
+  options: RawOption[];
+  mlItemId: string;
+};
+
+const descriptionsByCategory: Record<string, string> = {
+  "Presépios":
+    "Peça de presépio feita à mão em crochê (técnica amigurumi), com atenção aos detalhes. Feita sob encomenda.",
+  Natal:
+    "Boneco natalino feito à mão em crochê (técnica amigurumi), macio e cheio de detalhes. Feito sob encomenda.",
+  "Bichinhos e Bonecas":
+    "Amigurumi feito à mão em crochê, com acabamento cuidadoso e materiais de qualidade. Feito sob encomenda.",
+  "Bonecos e Bebês":
+    "Boneco de crochê (amigurumi) feito à mão, ideal para presentear ou decorar. Feito sob encomenda.",
+  "Pelúcias":
+    "Amigurumi fofo feito à mão em crochê, com toque macio e visual encantador. Feito sob encomenda.",
+  "Artigos para Bebês":
+    "Peça artesanal em crochê pensada com carinho para os pequenos. Feita sob encomenda.",
+  Chaveiros:
+    "Chaveiro artesanal feito à mão em crochê (amigurumi), um mimo cheio de personalidade. Feito sob encomenda.",
+  Outros: "Peça artesanal feita à mão em crochê (técnica amigurumi). Feita sob encomenda.",
+};
+
+const realImagesBySlug: Record<string, string> = {
+  "presepio-em-amigurumi-4-pecas": "/products/presepio-em-amigurumi-4-pecas.png",
+  "girafinha-em-amigurumi": "/products/girafinha-em-amigurumi.png",
+  "girafa-da-linha-safari-em-amigurumi": "/products/girafa-da-linha-safari-em-amigurumi.png",
+  "leao-em-amigurumi": "/products/leao-em-amigurumi.png",
+};
+
+// Descrições específicas por produto — têm prioridade sobre o texto genérico
+// da categoria. Escritas a partir do título, categoria e variações de cada
+// item (ainda não são as descrições reais da Retalhos & Arte).
+const descriptionsBySlug: Record<string, string> = {
+  "panda-em-amigurumi":
+    "Panda fofo feito à mão em crochê, disponível nas cores amarela e azul. Uma companhia macia e cheia de charme para o cantinho do bebê. Feito sob encomenda.",
+  "boneca-costureira-em-amigurumi":
+    "Bonequinha costureira feita à mão em crochê, com todo o carinho de quem também é artesã. Uma peça cheia de personalidade para decorar ou presentear. Feita sob encomenda.",
+  "elefante-em-amigurumi":
+    "Elefantinho fofo feito à mão em crochê, com orelhas grandes e carinha doce. Uma peça delicada para alegrar o quarto de qualquer criança. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "fofolete-em-amigurumi":
+    "Fofolete amigurumi bem simpático, disponível nas cores amarelo e azul. Uma lembrancinha fofa e acessível, ótima para presentear. Feito sob encomenda.",
+  "girafinha-em-amigurumi":
+    "Girafinha amarela feita à mão em crochê, pequena, fofa e com um docinho laço. Uma companhia charmosa para o dia a dia dos pequenos. Feita sob encomenda.",
+  "macaquinho-em-amigurumi":
+    "Macaquinho feito à mão em crochê, com direito a bananinha na mão e um jeito super travesso. Uma peça cheia de graça para colecionar ou presentear. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "nossa-senhora-aparecida-em-amigurumi":
+    "Nossa Senhora Aparecida em crochê, feita à mão com muito cuidado e devoção. Uma peça delicada para presentear ou ter na sua casa de oração. Feita sob encomenda.",
+  "nossa-senhora-de-fatima-em-amigurumi":
+    "Nossa Senhora de Fátima em crochê, feita à mão com atenção aos detalhes. Um presente especial para quem é devoto ou para abençoar um novo lar. Feita sob encomenda.",
+  "olaf-em-amigurumi-boneco-de-neve-frozen-26-cm-feito-a-mao":
+    "Boneco de neve inspirado no Olaf de Frozen, feito à mão em crochê com 26 cm de altura. Puro carisma para fãs do filme, crianças e adultos. Feito sob encomenda.",
+  "santo-carlos-acutis-em-amigurumi":
+    "Santo Carlos Acutis em crochê, feito à mão com cabelo cacheado e um sorriso doce. Uma peça especial para quem acompanha a devoção ao beato. Feita sob encomenda.",
+  "sao-francisco-em-amigurumi":
+    "São Francisco de Assis em crochê, feito à mão com hábito marrom, terço e seus bichinhos — os pássaros e o cachorrinho fiel ao seu lado. Uma peça cheia de significado para os devotos do santo. Feita sob encomenda.",
+  "zebrinha-em-amigurumi":
+    "Zebrinha listrada feita à mão em crochê, pequena e cheia de charme. Uma companhia divertida para compor a coleção safari dos pequenos. Feita sob encomenda.",
+  "boneca-mia-em-amigurumi":
+    "Boneca Mia feita à mão em crochê, com carinha delicada e roupinha cheia de detalhes. Uma boneca moderna, pensada para brincar e também para decorar. Feita sob encomenda.",
+  "casal-de-vovo-e-vovo-em-amigurumi":
+    "Casal de vovô e vovó em crochê, feitos à mão com muito carinho — um par perfeito para presentear os avós ou eternizar essa fase tão especial da família. Feito sob encomenda.",
+  "emilia-em-amigurumi":
+    "Emília, a boneca de pano mais atrevida do Sítio do Picapau Amarelo, feita à mão em crochê com todos os detalhes do seu look clássico. Uma peça cheia de personalidade para fãs de todas as idades. Feita sob encomenda.",
+  "zaya-boneca-yoga-em-amigurumi":
+    "Zaya, a boneca de ioga, feita à mão em crochê em pose de meditação. Uma peça fofa e zen para decorar cantinhos de relaxamento ou presentear quem ama bem-estar. Feita sob encomenda.",
+  "chaveiro-de-caneca-de-chopp-em-amigurumi":
+    "Chaveiro de caneca de chopp em crochê, na cor verde, feito à mão com muito capricho. Um mimo divertido para presentear quem ama uma cervejinha gelada. Feito sob encomenda.",
+  "papai-noel-de-chinelo-verao":
+    "Papai Noel de chinelo, em clima de verão, feito à mão em crochê na cor vermelha. Uma versão bem-humorada do bom velhinho para decorar o Natal brasileiro. Feito sob encomenda.",
+  "papai-noel-e-mamae-noel-em-amigurumi":
+    "Papai Noel e Mamãe Noel em crochê, feitos à mão como um casal completo para a decoração natalina. Detalhes cuidadosos em vermelho para deixar o Natal ainda mais especial. Feitos sob encomenda.",
+  "papai-noel-em-amigurumi-brinde":
+    "Papai Noel em crochê feito à mão, disponível nas versões listrado e vermelho, e já vem com um brinde surpresa. Um clássico natalino que não pode faltar na decoração. Feito sob encomenda.",
+  "papai-noel-gordinho-em-amigurumi":
+    "Papai Noel gordinho e fofo, feito à mão em crochê na cor vermelha tradicional. Um Papai Noel bem rechonchudo e simpático para enfeitar a casa. Feito sob encomenda.",
+  "crocodilo-zuri-em-amigurumi":
+    "Crocodilo Zuri feito à mão em crochê, verde com detalhes em bege e marrom. Um jacarezinho cheio de personalidade para alegrar o quarto das crianças. Feito sob encomenda.",
+  "dinossauro-em-amigurumi":
+    "Dinossaurinho feito à mão em crochê, disponível nas cores azul e verde, com botinhas e escaminhas fofas. Uma aventura pré-histórica cheia de fofura para os pequenos. Feito sob encomenda.",
+  "girafa-da-linha-safari-em-amigurumi":
+    "Girafa da linha Safari, feita à mão em crochê com um vestidinho rosa de tirar o fôlego. Uma peça delicada e cheia de charme para presentear. Feita sob encomenda.",
+  "leao-em-amigurumi":
+    "Leãozinho feito à mão em crochê, corpo bege, juba marrom/laranja e focinho branco. Uma peça cheia de fofura e personalidade para compor a coleção safari. Feito sob encomenda.",
+  "ursinho-com-jardineira-de-amigurumi":
+    "Ursinho de jardineira feito à mão em crochê, com aquele jeitinho caipira super charmoso. Uma companhia fofa e aconchegante para todas as idades. Feito sob encomenda.",
+  "bichinhos-do-presepio-em-amigurumi-3-pecas":
+    "Bichinhos do presépio em crochê, um conjunto de 3 peças feitas à mão para compor a cena do Natal com muita fofura. Feito sob encomenda.",
+  "presepio-de-natal-em-amigurumi-5-pecas":
+    "Presépio de Natal completo em crochê, com 5 peças feitas à mão para contar a história do Natal com todo o charme do amigurumi. Feito sob encomenda.",
+  "presepio-em-amigurumi-3-pecas":
+    "Presépio em crochê com 3 peças feitas à mão, perfeito para quem busca uma decoração natalina compacta e cheia de significado. Feito sob encomenda.",
+  "presepio-em-amigurumi-4-pecas":
+    "Presépio em crochê com 4 peças feitas à mão — José, Maria e o Menino Jesus, acompanhados do bichinho de sua escolha (burrinho, ovelha ou vaquinha). Uma cena natalina fofa e cheia de significado. Feito sob encomenda.",
+  "presepio-em-amigurumi-completo-6-pecas":
+    "Presépio completo em crochê, com 6 peças feitas à mão para montar a cena do Natal por inteiro, com todo o cuidado e fofura do amigurumi. Feito sob encomenda.",
+};
+
+export type SeedProduct = RawProduct & { image: string; description: string };
+
+const manualProducts: SeedProduct[] = [
+  {
+    slug: "elefante-em-amigurumi",
+    title: "Elefante Em Amigurumi",
+    category: "Bichinhos e Bonecas",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-ELEFANTE",
+    image: "/products/elefante-em-amigurumi.png",
+    description: "",
+  },
+  {
+    slug: "macaquinho-em-amigurumi",
+    title: "Macaquinho Em Amigurumi",
+    category: "Bichinhos e Bonecas",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-MACAQUINHO",
+    image: "/products/macaquinho-em-amigurumi.png",
+    description: "",
+  },
+];
+
+function describe(p: { slug: string; category: string }): string {
+  return (
+    descriptionsBySlug[p.slug] ??
+    descriptionsByCategory[p.category] ??
+    descriptionsByCategory.Outros
+  );
+}
+
+export const seedProducts: SeedProduct[] = [
+  ...(rawProducts as RawProduct[]).map((p) => ({
+    ...p,
+    image: realImagesBySlug[p.slug] ?? "/products/placeholder.svg",
+    description: describe(p),
+  })),
+  ...manualProducts.map((p) => ({ ...p, description: describe(p) })),
+];
