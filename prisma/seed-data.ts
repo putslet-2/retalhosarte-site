@@ -129,6 +129,16 @@ const descriptionsBySlug: Record<string, string> = {
     "Elefantinho simples feito à mão em crochê, com orelhas grandes e um jeito desengonçado super fofo. Feito sob encomenda. (Preço estimado — a confirmar; foto ainda pendente.)",
   "macaco-em-amigurumi":
     "Macaquinho simples feito à mão em crochê, sem roupinha, só com a fofura natural. Feito sob encomenda. (Preço estimado — a confirmar; foto ainda pendente.)",
+  "gatinho-em-amigurumi":
+    "Gatinho amarelo feito à mão em crochê, simples e fofo, com patinhas brancas. Uma companhia charmosa para o dia a dia. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "gatinho-de-macacao-em-amigurumi":
+    "Gatinho feito à mão em crochê, vestindo um macacãozinho com babados — um toque a mais de fofura. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "coelho-em-amigurumi":
+    "Coelhinho feito à mão em crochê, sentadinho, com orelhas compridas em pé e patinhas rosadas. Uma peça fofa e simples para qualquer cantinho. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "shrek-em-amigurumi":
+    "Shrek em crochê, feito à mão com orelhas pontudas e roupa medieval — direto do pântano para a estante. Uma peça cheia de personalidade para os fãs do ogro. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "coala-em-amigurumi":
+    "Coala cinza feito à mão em crochê, fofo e tranquilo, com um lacinho no pescoço. Uma companhia macia para qualquer idade. Feito sob encomenda. (Preço estimado — a confirmar.)",
 };
 
 export type SeedProduct = RawProduct & { image: string; description: string };
@@ -302,6 +312,61 @@ const manualProducts: SeedProduct[] = [
     options: [],
     mlItemId: "CUSTOM-MACACO",
     image: "/products/placeholder.svg",
+    description: "",
+  },
+  {
+    slug: "gatinho-em-amigurumi",
+    title: "Gatinho Em Amigurumi",
+    category: "Bichinhos e Bonecas",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-GATINHO",
+    image: "/products/gatinho-em-amigurumi.jpg",
+    description: "",
+  },
+  {
+    slug: "gatinho-de-macacao-em-amigurumi",
+    title: "Gatinho De Macacão Em Amigurumi",
+    category: "Bichinhos e Bonecas",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-GATINHO-MACACAO",
+    image: "/products/gatinho-de-macacao-em-amigurumi.jpg",
+    description: "",
+  },
+  {
+    slug: "coelho-em-amigurumi",
+    title: "Coelho Em Amigurumi",
+    category: "Bichinhos e Bonecas",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-COELHO",
+    image: "/products/coelho-em-amigurumi.jpg",
+    description: "",
+  },
+  {
+    slug: "shrek-em-amigurumi",
+    title: "Shrek Em Amigurumi",
+    category: "Bichinhos e Bonecas",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-SHREK",
+    image: "/products/shrek-em-amigurumi.jpg",
+    description: "",
+  },
+  {
+    slug: "coala-em-amigurumi",
+    title: "Coala Em Amigurumi",
+    category: "Pelúcias",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-COALA",
+    image: "/products/coala-em-amigurumi.jpg",
     description: "",
   },
 ];
