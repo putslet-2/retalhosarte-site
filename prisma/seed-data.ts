@@ -26,6 +26,8 @@ const descriptionsByCategory: Record<string, string> = {
     "Peça artesanal em crochê pensada com carinho para os pequenos. Feita sob encomenda.",
   Chaveiros:
     "Chaveiro artesanal feito à mão em crochê (amigurumi), um mimo cheio de personalidade. Feito sob encomenda.",
+  "Fantoches e Marionetes":
+    "Fantoche de mão feito à mão em crochê, com espaço para os dedinhos brincarem de contar histórias. Feito sob encomenda.",
   Outros: "Peça artesanal feita à mão em crochê (técnica amigurumi). Feita sob encomenda.",
 };
 
@@ -34,6 +36,7 @@ const realImagesBySlug: Record<string, string> = {
   "girafinha-em-amigurumi": "/products/girafinha-em-amigurumi.png",
   "girafa-da-linha-safari-em-amigurumi": "/products/girafa-da-linha-safari-em-amigurumi.png",
   "leao-em-amigurumi": "/products/leao-em-amigurumi.png",
+  "boneca-mia-em-amigurumi": "/products/boneca-mia-em-amigurumi.jpg",
 };
 
 // Descrições específicas por produto — têm prioridade sobre o texto genérico
@@ -102,6 +105,12 @@ const descriptionsBySlug: Record<string, string> = {
     "Presépio em crochê com 4 peças feitas à mão — José, Maria e o Menino Jesus, acompanhados do bichinho de sua escolha (burrinho, ovelha ou vaquinha). Uma cena natalina fofa e cheia de significado. Feito sob encomenda.",
   "presepio-em-amigurumi-completo-6-pecas":
     "Presépio completo em crochê, com 6 peças feitas à mão para montar a cena do Natal por inteiro, com todo o cuidado e fofura do amigurumi. Feito sob encomenda.",
+  "fantoche-girafa-em-amigurumi":
+    "Fantoche de girafa feito à mão em crochê, prontinho para animar a hora da história. Uma peça fofa e educativa para estimular a imaginação dos pequenos. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "fantoche-ovelha-em-amigurumi":
+    "Fantoche de ovelhinha feito à mão em crochê, macio e branquinho, perfeito para brincadeiras de faz de conta. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "coelha-em-amigurumi":
+    "Coelhinha feita à mão em crochê, com orelhas compridas, laço e vestidinho rosa. Uma peça delicada e cheia de charme para presentear. Feita sob encomenda. (Preço estimado — a confirmar.)",
 };
 
 export type SeedProduct = RawProduct & { image: string; description: string };
@@ -127,6 +136,39 @@ const manualProducts: SeedProduct[] = [
     options: [],
     mlItemId: "CUSTOM-MACAQUINHO",
     image: "/products/macaquinho-em-amigurumi.png",
+    description: "",
+  },
+  {
+    slug: "fantoche-girafa-em-amigurumi",
+    title: "Fantoche Girafa Em Amigurumi",
+    category: "Fantoches e Marionetes",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-FANTOCHE-GIRAFA",
+    image: "/products/fantoche-girafa-em-amigurumi.jpg",
+    description: "",
+  },
+  {
+    slug: "fantoche-ovelha-em-amigurumi",
+    title: "Fantoche Ovelha Em Amigurumi",
+    category: "Fantoches e Marionetes",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-FANTOCHE-OVELHA",
+    image: "/products/fantoche-ovelha-em-amigurumi.jpg",
+    description: "",
+  },
+  {
+    slug: "coelha-em-amigurumi",
+    title: "Coelha Em Amigurumi",
+    category: "Bichinhos e Bonecas",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-COELHA",
+    image: "/products/coelha-em-amigurumi.jpg",
     description: "",
   },
 ];
