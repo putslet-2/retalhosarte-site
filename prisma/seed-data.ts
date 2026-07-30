@@ -111,6 +111,24 @@ const descriptionsBySlug: Record<string, string> = {
     "Fantoche de elefante feito à mão em crochê, macio e branquinho, com orelhonas cheias de charme. Perfeito para brincadeiras de faz de conta. Feito sob encomenda. (Preço estimado — a confirmar.)",
   "coelha-em-amigurumi":
     "Coelhinha feita à mão em crochê, com orelhas compridas, laço e vestidinho rosa. Uma peça delicada e cheia de charme para presentear. Feita sob encomenda. (Preço estimado — a confirmar.)",
+  "vovo-em-amigurumi":
+    "Vovozinha em crochê, feita à mão com touca branca, laço vermelho e óculos — uma peça cheia de carinho para presentear ou completar a família de amigurumi. Feita sob encomenda. (Preço estimado — a confirmar; foto ainda pendente.)",
+  "bailarina-em-amigurumi":
+    "Bailarina em crochê, feita à mão com tutu rosa em camadas e sapatilhas amarradinhas. Uma peça delicada para quem ama dança. Feita sob encomenda. (Preço estimado — a confirmar; foto ainda pendente.)",
+  "boneca-de-pijama-em-amigurumi":
+    "Boneca de pijama feita à mão em crochê, pronta para uma noite de sono tranquila. Disponível nas cores azul e rosa. Feita sob encomenda. (Preço estimado — a confirmar; foto ainda pendente.)",
+  "batman-em-amigurumi":
+    "Batman em crochê, feito à mão com capuz, capa e o clássico emblema do morcego. Uma peça cheia de personalidade para os fãs do herói. Feito sob encomenda. (Preço estimado — a confirmar; foto ainda pendente.)",
+  "super-homem-em-amigurumi":
+    "Super-Homem em crochê, feito à mão com capa vermelha e o brasão clássico no peito. Uma peça cheia de super-poderes de fofura. Feito sob encomenda. (Preço estimado — a confirmar; foto ainda pendente.)",
+  "dragaozinho-em-amigurumi":
+    "Dragãozinho em crochê, feito à mão com escamas verdes, capuz e botinhas — uma aventura medieval cheia de fofura para os pequenos. Feito sob encomenda. (Preço estimado — a confirmar; foto ainda pendente.)",
+  "nossa-senhora-de-guadalupe-em-amigurumi":
+    "Nossa Senhora de Guadalupe em crochê, feita à mão com manto azul, detalhes dourados e terço. Uma peça especial de devoção. Feita sob encomenda. (Preço estimado — a confirmar; foto ainda pendente.)",
+  "elefantinho-em-amigurumi":
+    "Elefantinho simples feito à mão em crochê, com orelhas grandes e um jeito desengonçado super fofo. Feito sob encomenda. (Preço estimado — a confirmar; foto ainda pendente.)",
+  "macaco-em-amigurumi":
+    "Macaquinho simples feito à mão em crochê, sem roupinha, só com a fofura natural. Feito sob encomenda. (Preço estimado — a confirmar; foto ainda pendente.)",
 };
 
 export type SeedProduct = RawProduct & { image: string; description: string };
@@ -182,6 +200,108 @@ const manualProducts: SeedProduct[] = [
     ],
     mlItemId: "CUSTOM-COELHA",
     image: "/products/coelha-em-amigurumi.jpg",
+    description: "",
+  },
+  {
+    slug: "vovo-em-amigurumi",
+    title: "Vovó Em Amigurumi",
+    category: "Bonecos e Bebês",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-VOVO",
+    image: "/products/placeholder.svg",
+    description: "",
+  },
+  {
+    slug: "bailarina-em-amigurumi",
+    title: "Bailarina Em Amigurumi",
+    category: "Bonecos e Bebês",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-BAILARINA",
+    image: "/products/placeholder.svg",
+    description: "",
+  },
+  {
+    slug: "boneca-de-pijama-em-amigurumi",
+    title: "Boneca De Pijama Em Amigurumi",
+    category: "Bonecos e Bebês",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [
+      { label: "Azul", price: 150, mlItemId: "CUSTOM-PIJAMA-AZUL" },
+      { label: "Rosa", price: 150, mlItemId: "CUSTOM-PIJAMA-ROSA" },
+    ],
+    mlItemId: "CUSTOM-PIJAMA",
+    image: "/products/placeholder.svg",
+    description: "",
+  },
+  {
+    slug: "batman-em-amigurumi",
+    title: "Batman Em Amigurumi",
+    category: "Bichinhos e Bonecas",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-BATMAN",
+    image: "/products/placeholder.svg",
+    description: "",
+  },
+  {
+    slug: "super-homem-em-amigurumi",
+    title: "Super-Homem Em Amigurumi",
+    category: "Bichinhos e Bonecas",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-SUPERHOMEM",
+    image: "/products/placeholder.svg",
+    description: "",
+  },
+  {
+    slug: "dragaozinho-em-amigurumi",
+    title: "Dragãozinho Em Amigurumi",
+    category: "Pelúcias",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-DRAGAOZINHO",
+    image: "/products/placeholder.svg",
+    description: "",
+  },
+  {
+    slug: "nossa-senhora-de-guadalupe-em-amigurumi",
+    title: "Nossa Senhora De Guadalupe Em Amigurumi",
+    category: "Bichinhos e Bonecas",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-GUADALUPE",
+    image: "/products/placeholder.svg",
+    description: "",
+  },
+  {
+    slug: "elefantinho-em-amigurumi",
+    title: "Elefantinho Em Amigurumi",
+    category: "Bichinhos e Bonecas",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-ELEFANTINHO",
+    image: "/products/placeholder.svg",
+    description: "",
+  },
+  {
+    slug: "macaco-em-amigurumi",
+    title: "Macaco Em Amigurumi",
+    category: "Bichinhos e Bonecas",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-MACACO",
+    image: "/products/placeholder.svg",
     description: "",
   },
 ];
