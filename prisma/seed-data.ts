@@ -11,6 +11,32 @@ type RawProduct = {
   mlItemId: string;
 };
 
+// Fotos extras (além da capa) para produtos que têm mais de um ângulo disponível.
+const extraImagesBySlug: Record<string, string[]> = {
+  "boneca-mia-em-amigurumi": [
+    "/products/boneca-mia-em-amigurumi-costas.jpg",
+    "/products/boneca-mia-em-amigurumi-lado1.jpg",
+    "/products/boneca-mia-em-amigurumi-roupas.jpg",
+  ],
+  "leao-em-amigurumi": [
+    "/products/leao-em-amigurumi-lado1.png",
+    "/products/leao-em-amigurumi-costas.png",
+  ],
+  "girafa-da-linha-safari-em-amigurumi": [
+    "/products/girafa-da-linha-safari-em-amigurumi-costas.png",
+  ],
+  "coelha-em-amigurumi": ["/products/coelha-em-amigurumi-costas.jpg"],
+  "gatinho-em-amigurumi": ["/products/gatinho-em-amigurumi-lado.jpg"],
+  "coelho-em-amigurumi": [
+    "/products/coelho-em-amigurumi-2.jpg",
+    "/products/coelho-em-amigurumi-estudio.jpg",
+  ],
+  "fantoche-girafa-em-amigurumi": ["/products/fantoche-girafa-em-amigurumi-2.jpg"],
+  "presepio-em-amigurumi-4-pecas": [
+    "/products/presepio-em-amigurumi-4-pecas-vaquinha-detalhe.png",
+  ],
+};
+
 const descriptionsByCategory: Record<string, string> = {
   "Presépios":
     "Peça de presépio feita à mão em crochê (técnica amigurumi), com atenção aos detalhes. Feita sob encomenda.",
@@ -141,9 +167,13 @@ const descriptionsBySlug: Record<string, string> = {
     "Coala cinza feito à mão em crochê, fofo e tranquilo, com um lacinho no pescoço. Uma companhia macia para qualquer idade. Feito sob encomenda. (Preço estimado — a confirmar.)",
 };
 
-export type SeedProduct = RawProduct & { image: string; description: string };
+export type SeedProduct = RawProduct & {
+  image: string;
+  images: string[];
+  description: string;
+};
 
-const manualProducts: SeedProduct[] = [
+const manualProducts: (RawProduct & { image: string; description?: string })[] = [
   {
     slug: "elefante-em-amigurumi",
     title: "Elefante Em Amigurumi",
@@ -383,7 +413,12 @@ export const seedProducts: SeedProduct[] = [
   ...(rawProducts as RawProduct[]).map((p) => ({
     ...p,
     image: realImagesBySlug[p.slug] ?? "/products/placeholder.svg",
+    images: extraImagesBySlug[p.slug] ?? [],
     description: describe(p),
   })),
-  ...manualProducts.map((p) => ({ ...p, description: describe(p) })),
+  ...manualProducts.map((p) => ({
+    ...p,
+    images: extraImagesBySlug[p.slug] ?? [],
+    description: describe(p),
+  })),
 ];

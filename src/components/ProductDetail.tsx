@@ -10,6 +10,7 @@ export function ProductDetail({ product }: { product: Product }) {
   const { addItem } = useCart();
   const router = useRouter();
   const [optionIndex, setOptionIndex] = useState(0);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
 
@@ -17,7 +18,12 @@ export function ProductDetail({ product }: { product: Product }) {
   const selected = hasOptions ? product.options[optionIndex] : null;
   const price = selected ? selected.price : product.priceFrom;
   const mlItemId = selected ? selected.mlItemId : product.mlItemId;
-  const image = selected?.image || product.image;
+
+  const gallery = [product.image, ...product.images];
+  const images = selected?.image
+    ? [selected.image, ...gallery.filter((src) => src !== selected.image)]
+    : gallery;
+  const image = images[activeImageIndex] ?? images[0];
 
   function handleAddToCart() {
     const key = `${product.slug}${selected ? `:${selected.mlItemId}` : ""}`;
@@ -38,15 +44,34 @@ export function ProductDetail({ product }: { product: Product }) {
 
   return (
     <div className="grid gap-8 sm:grid-cols-2">
-      <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#f3e6d8]">
-        <Image
-          src={image}
-          alt={selected ? `${product.title} — ${selected.label}` : product.title}
-          fill
-          className="object-cover"
-          sizes="(min-width: 640px) 50vw, 100vw"
-          priority
-        />
+      <div>
+        <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#f3e6d8]">
+          <Image
+            src={image}
+            alt={selected ? `${product.title} — ${selected.label}` : product.title}
+            fill
+            className="object-cover"
+            sizes="(min-width: 640px) 50vw, 100vw"
+            priority
+          />
+        </div>
+
+        {images.length > 1 && (
+          <div className="mt-3 flex gap-2 overflow-x-auto">
+            {images.map((src, i) => (
+              <button
+                key={src + i}
+                onClick={() => setActiveImageIndex(i)}
+                className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 ${
+                  i === activeImageIndex ? "border-[#7a4a2b]" : "border-transparent"
+                }`}
+                aria-label={`Ver foto ${i + 1}`}
+              >
+                <Image src={src} alt="" fill className="object-cover" sizes="64px" />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div>
@@ -69,6 +94,7 @@ export function ProductDetail({ product }: { product: Product }) {
                 value={optionIndex}
                 onChange={(e) => {
                   setOptionIndex(Number(e.target.value));
+                  setActiveImageIndex(0);
                   setAdded(false);
                 }}
               >

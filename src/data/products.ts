@@ -5,12 +5,25 @@ import type { Product } from "./product-types";
 export type { Product, ProductOption } from "./product-types";
 export { formatPrice } from "./product-types";
 
+type ProductRow = Awaited<ReturnType<typeof findProductRow>>;
+
+function findProductRow(where: { slug: string } | { id: string }) {
+  return prisma.product.findUnique({
+    where,
+    include: { options: true, images: { orderBy: { order: "asc" } } },
+  });
+}
+
+function mapProduct(row: NonNullable<ProductRow>): Product {
+  return { ...row, images: row.images.map((i) => i.url) };
+}
+
 export async function getProducts(): Promise<Product[]> {
   const rows = await prisma.product.findMany({
-    include: { options: true },
+    include: { options: true, images: { orderBy: { order: "asc" } } },
     orderBy: [{ category: "asc" }, { title: "asc" }],
   });
-  return rows;
+  return rows.map(mapProduct);
 }
 
 export async function getCategories(): Promise<string[]> {
@@ -22,10 +35,8 @@ export async function getCategories(): Promise<string[]> {
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
-  return prisma.product.findUnique({
-    where: { slug },
-    include: { options: true },
-  });
+  const row = await findProductRow({ slug });
+  return row ? mapProduct(row) : null;
 }
 
 export type ResolvedCartItem = {

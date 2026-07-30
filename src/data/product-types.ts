@@ -15,6 +15,8 @@ export type Product = {
   options: ProductOption[];
   mlItemId: string;
   image: string;
+  /** Fotos extras além da capa (`image`), em ordem de exibição. */
+  images: string[];
   description: string;
 };
 

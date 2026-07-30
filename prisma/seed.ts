@@ -32,6 +32,9 @@ async function main() {
             image: o.image,
           })),
         },
+        images: {
+          create: p.images.map((url, i) => ({ url, order: i })),
+        },
       },
     });
     created++;
