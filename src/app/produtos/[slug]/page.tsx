@@ -10,7 +10,7 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
-  return { title: product ? `${product.title} — Retalhos & Arte` : "Produto não encontrado" };
+  return { title: product ? `${product.title} — Retalhos Arte` : "Produto não encontrado" };
 }
 
 export default async function ProductPage({

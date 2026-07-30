@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const metadata = { title: "Pagamento não concluído — Retalhos & Arte" };
+export const metadata = { title: "Pagamento não concluído — Retalhos Arte" };
 
 export default function FalhaPage() {
   return (

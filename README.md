@@ -1,4 +1,4 @@
-# Retalhos & Arte — site + loja online
+# Retalhos Arte — site + loja online
 
 Site para venda dos amigurumis (bichinhos, bonecos e presépios de crochê),
 com catálogo de produtos, banco de dados e checkout via Mercado Pago (Pix,
@@ -53,7 +53,7 @@ adicionados manualmente, como o elefante e o macaquinho) e cria os registros
 no banco — **mas só se o produto ainda não existir**, então rodar `npm run
 db:seed` de novo nunca sobrescreve edições feitas no Prisma Studio.
 
-Se a Retalhos & Arte cadastrar produtos novos no Mercado Livre no futuro, é só
+Se a Retalhos Arte cadastrar produtos novos no Mercado Livre no futuro, é só
 gerar a planilha de novo (Mercado Livre → Anúncios → Anunciar em lote →
 Baixar planilha), me mandar, e eu atualizo o `products-raw.json` e rodo o seed
 de novo — só os produtos novos entram, o resto fica como está.
@@ -69,7 +69,7 @@ de novo — só os produtos novos entram, o resto fica como está.
 - **Descrições reais.** As descrições atuais são um texto genérico por
   categoria — dá pra editar produto por produto no Prisma Studio.
 - **Preços estimados.** Elefante e macaquinho foram cadastrados com preço
-  estimado (R$150) até a Retalhos & Arte confirmar o valor certo — também dá
+  estimado (R$150) até a Retalhos Arte confirmar o valor certo — também dá
   pra ajustar no Prisma Studio.
 
 ### Publicando em produção (trocando pra Postgres)

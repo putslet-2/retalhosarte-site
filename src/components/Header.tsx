@@ -13,7 +13,7 @@ export function Header() {
         <Link href="/" className="flex items-center gap-3">
           <Image
             src="/brand/logo-icon.png"
-            alt="Retalhos & Arte"
+            alt="Retalhos Arte"
             width={48}
             height={48}
             className="h-12 w-12 shrink-0 rounded-full object-cover"
@@ -21,7 +21,7 @@ export function Header() {
           />
           <span className="flex flex-col leading-tight">
             <span className="font-serif text-xl font-semibold text-[#7a4a2b]">
-              Retalhos &amp; Arte
+              Retalhos Arte
             </span>
             <span className="text-xs text-[#a08769]">Amigurumi feito à mão</span>
           </span>

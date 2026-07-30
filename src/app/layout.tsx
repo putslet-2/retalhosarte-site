@@ -21,7 +21,7 @@ const lora = Lora({
 });
 
 export const metadata: Metadata = {
-  title: "Retalhos & Arte — Amigurumi feito à mão",
+  title: "Retalhos Arte — Amigurumi feito à mão",
   description:
     "Bichinhos, bonecos e presépios de amigurumi feitos à mão, sob encomenda.",
 };

@@ -1,6 +1,6 @@
 // Aplica a foto definida em seed-data.ts nos produtos que já existem no banco,
 // mas SÓ nos que ainda estão com o desenho placeholder — assim nunca sobrescreve
-// uma foto que a Retalhos & Arte tenha colocado à mão pelo Prisma Studio.
+// uma foto que a Retalhos Arte tenha colocado à mão pelo Prisma Studio.
 import { prisma } from "../src/lib/db";
 import { seedProducts } from "./seed-data";
 

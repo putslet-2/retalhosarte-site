@@ -1,6 +1,6 @@
 // Adiciona as fotos extras (seed-data.ts) aos produtos que já existem no banco
 // mas ainda não têm nenhuma foto de galeria — assim não duplica se rodar de
-// novo, e não mexe em galerias que a Retalhos & Arte já tenha organizado à
+// novo, e não mexe em galerias que a Retalhos Arte já tenha organizado à
 // mão no Prisma Studio.
 import { prisma } from "../src/lib/db";
 import { seedProducts } from "./seed-data";

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ClearCartOnMount } from "@/components/ClearCartOnMount";
 
-export const metadata = { title: "Pedido confirmado — Retalhos & Arte" };
+export const metadata = { title: "Pedido confirmado — Retalhos Arte" };
 
 export default function SucessoPage() {
   return (

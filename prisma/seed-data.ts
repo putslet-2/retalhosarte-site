@@ -67,7 +67,7 @@ const realImagesBySlug: Record<string, string> = {
 
 // Descrições específicas por produto — têm prioridade sobre o texto genérico
 // da categoria. Escritas a partir do título, categoria e variações de cada
-// item (ainda não são as descrições reais da Retalhos & Arte).
+// item (ainda não são as descrições reais da Retalhos Arte).
 const descriptionsBySlug: Record<string, string> = {
   "panda-em-amigurumi":
     "Panda fofo feito à mão em crochê, disponível nas cores amarela e azul. Uma companhia macia e cheia de charme para o cantinho do bebê. Feito sob encomenda.",

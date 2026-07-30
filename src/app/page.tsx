@@ -12,7 +12,7 @@ export default async function HomePage() {
       <section className="rounded-3xl bg-[#f3e6d8] px-6 py-14 text-center sm:py-20">
         <Image
           src="/brand/logo-icon.png"
-          alt="Retalhos & Arte"
+          alt="Retalhos Arte"
           width={120}
           height={120}
           className="mx-auto h-24 w-24 rounded-full object-cover sm:h-28 sm:w-28"

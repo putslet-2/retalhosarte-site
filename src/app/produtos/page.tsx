@@ -3,7 +3,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { getCategories, getProducts } from "@/data/products";
 
 export const metadata = {
-  title: "Produtos — Retalhos & Arte",
+  title: "Produtos — Retalhos Arte",
 };
 
 export default async function ProdutosPage({

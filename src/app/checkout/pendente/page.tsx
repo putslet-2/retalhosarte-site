@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const metadata = { title: "Pagamento pendente — Retalhos & Arte" };
+export const metadata = { title: "Pagamento pendente — Retalhos Arte" };
 
 export default function PendentePage() {
   return (

@@ -1,7 +1,7 @@
 import { CartView } from "@/components/CartView";
 
 export const metadata = {
-  title: "Carrinho — Retalhos & Arte",
+  title: "Carrinho — Retalhos Arte",
 };
 
 export default function CarrinhoPage() {
