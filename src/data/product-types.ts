@@ -2,6 +2,7 @@ export type ProductOption = {
   label: string;
   price: number;
   mlItemId: string;
+  image: string | null;
 };
 
 export type Product = {

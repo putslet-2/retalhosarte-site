@@ -29,6 +29,7 @@ async function main() {
             label: o.label,
             price: o.price,
             mlItemId: o.mlItemId,
+            image: o.image,
           })),
         },
       },

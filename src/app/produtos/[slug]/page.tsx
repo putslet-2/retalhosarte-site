@@ -1,7 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AddToCartForm } from "@/components/AddToCartForm";
+import { ProductDetail } from "@/components/ProductDetail";
 import { getProductBySlug } from "@/data/products";
 
 export async function generateMetadata({
@@ -29,31 +28,8 @@ export default async function ProductPage({
         ← Voltar para produtos
       </Link>
 
-      <div className="mt-4 grid gap-8 sm:grid-cols-2">
-        <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#f3e6d8]">
-          <Image
-            src={product.image}
-            alt={product.title}
-            fill
-            className="object-cover"
-            sizes="(min-width: 640px) 50vw, 100vw"
-            priority
-          />
-        </div>
-
-        <div>
-          <span className="text-xs font-medium uppercase tracking-wide text-[#a08769]">
-            {product.category}
-          </span>
-          <h1 className="mt-1 font-serif text-2xl font-semibold text-[#5c4630]">
-            {product.title}
-          </h1>
-          <p className="mt-3 text-[#7a6249]">{product.description}</p>
-
-          <div className="mt-6">
-            <AddToCartForm product={product} />
-          </div>
-        </div>
+      <div className="mt-4">
+        <ProductDetail product={product} />
       </div>
     </div>
   );

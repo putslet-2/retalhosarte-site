@@ -1,6 +1,6 @@
 import rawProducts from "../src/data/products-raw.json";
 
-type RawOption = { label: string; price: number; mlItemId: string };
+type RawOption = { label: string; price: number; mlItemId: string; image?: string };
 type RawProduct = {
   slug: string;
   title: string;
@@ -166,7 +166,20 @@ const manualProducts: SeedProduct[] = [
     category: "Bichinhos e Bonecas",
     priceFrom: 150,
     priceTo: 150,
-    options: [],
+    options: [
+      {
+        label: "Rosa",
+        price: 150,
+        mlItemId: "CUSTOM-COELHA-ROSA",
+        image: "/products/coelha-em-amigurumi.jpg",
+      },
+      {
+        label: "Amarelo",
+        price: 150,
+        mlItemId: "CUSTOM-COELHA-AMARELO",
+        image: "/products/coelha-em-amigurumi-amarela.jpg",
+      },
+    ],
     mlItemId: "CUSTOM-COELHA",
     image: "/products/coelha-em-amigurumi.jpg",
     description: "",

@@ -28,10 +28,11 @@ model Product {
 }
 
 model ProductOption {
-  id       String @id @default(cuid())
+  id       String  @id @default(cuid())
   label    String
   price    Float
-  mlItemId String @unique
+  mlItemId String  @unique
+  image    String? // se vazio, a página usa a foto principal do produto
 
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   productId String
