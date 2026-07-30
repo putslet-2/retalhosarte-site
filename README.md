@@ -23,14 +23,16 @@ e o catálogo final (com descrições e categorias) em
 
 **O que falta preencher:**
 
-- **Fotos reais.** Hoje todo produto usa um desenho placeholder
+- **Fotos reais.** A maioria dos produtos ainda usa um desenho placeholder
   (`public/products/placeholder.svg`) porque as planilhas do Mercado Livre não
-  trazem as imagens. Para adicionar as fotos de verdade:
+  trazem as imagens. Já adicionei 2 fotos reais que encontramos soltas no
+  computador (`presepio-em-amigurumi-4-pecas.png` e `girafinha-em-amigurumi.png`
+  — **vale confirmar se essas fotos são realmente desses dois produtos**, foi um
+  chute com base na aparência). Para adicionar o restante das fotos:
   1. Coloque os arquivos de imagem em `public/products/` (ex:
      `emilia-em-amigurumi.jpg`).
-  2. Em `src/data/products.ts`, troque a linha `image: "/products/placeholder.svg"`
-     para apontar para o arquivo certo de cada produto (pode fazer um `switch`
-     por `slug` ou adicionar o caminho da imagem direto no JSON).
+  2. Em `src/data/products.ts`, adicione uma linha no objeto `realImagesBySlug`
+     apontando o `slug` do produto para o arquivo certo.
 - **Descrições reais.** As descrições atuais são um texto genérico por
   categoria. Se vocês tiverem descrições mais detalhadas de cada peça, me
   mandem que eu troco.

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ProductCard } from "@/components/ProductCard";
 import { categories, products } from "@/data/products";
@@ -8,7 +9,15 @@ export default function HomePage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <section className="rounded-3xl bg-[#f3e6d8] px-6 py-14 text-center sm:py-20">
-        <h1 className="font-serif text-3xl font-semibold text-[#5c4630] sm:text-4xl">
+        <Image
+          src="/brand/logo-icon.png"
+          alt="Retalhos & Arte"
+          width={120}
+          height={120}
+          className="mx-auto h-24 w-24 rounded-full object-cover sm:h-28 sm:w-28"
+          priority
+        />
+        <h1 className="mt-6 font-serif text-3xl font-semibold text-[#5c4630] sm:text-4xl">
           Amigurumi feito à mão, com carinho
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-[#7a6249]">

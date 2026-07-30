@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/lib/cart-context";
 
@@ -9,11 +10,21 @@ export function Header() {
   return (
     <header className="sticky top-0 z-10 border-b border-[#e8d9c8] bg-[#fdf8f2]/95 backdrop-blur">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
-        <Link href="/" className="flex flex-col leading-tight">
-          <span className="font-serif text-xl font-semibold text-[#7a4a2b]">
-            Retalhos &amp; Arte
+        <Link href="/" className="flex items-center gap-3">
+          <Image
+            src="/brand/logo-icon.png"
+            alt="Retalhos & Arte"
+            width={48}
+            height={48}
+            className="h-12 w-12 shrink-0 rounded-full object-cover"
+            priority
+          />
+          <span className="flex flex-col leading-tight">
+            <span className="font-serif text-xl font-semibold text-[#7a4a2b]">
+              Retalhos &amp; Arte
+            </span>
+            <span className="text-xs text-[#a08769]">Amigurumi feito à mão</span>
           </span>
-          <span className="text-xs text-[#a08769]">Amigurumi feito à mão</span>
         </Link>
         <nav className="flex items-center gap-6 text-sm font-medium text-[#5c4630]">
           <Link href="/" className="hover:text-[#7a4a2b]">

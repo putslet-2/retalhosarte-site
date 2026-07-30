@@ -37,10 +37,17 @@ const descriptionsByCategory: Record<string, string> = {
     "Peça artesanal feita à mão em crochê (técnica amigurumi). Feita sob encomenda.",
 };
 
+// Fotos reais recebidas (aguardando confirmação de qual variação exata cada uma
+// retrata) — todo o restante do catálogo usa o placeholder até termos as fotos.
+const realImagesBySlug: Record<string, string> = {
+  "presepio-em-amigurumi-4-pecas": "/products/presepio-em-amigurumi-4-pecas.png",
+  "girafinha-em-amigurumi": "/products/girafinha-em-amigurumi.png",
+};
+
 export const products: Product[] = (raw as Omit<Product, "image" | "description">[]).map(
   (p) => ({
     ...p,
-    image: "/products/placeholder.svg",
+    image: realImagesBySlug[p.slug] ?? "/products/placeholder.svg",
     description: descriptionsByCategory[p.category] ?? descriptionsByCategory.Outros,
   })
 );
