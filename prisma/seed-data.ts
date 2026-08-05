@@ -35,6 +35,12 @@ const extraImagesBySlug: Record<string, string[]> = {
   "presepio-em-amigurumi-4-pecas": [
     "/products/presepio-em-amigurumi-4-pecas-vaquinha-detalhe.png",
   ],
+  "shrek-em-amigurumi": ["/products/shrek-em-amigurumi-costas.jpg"],
+  "santo-antonio-em-amigurumi": ["/products/santo-antonio-em-amigurumi-costas.jpg"],
+  "cesta-pato-em-amigurumi": [
+    "/products/cesta-pato-em-amigurumi-2.jpg",
+    "/products/cesta-pato-em-amigurumi-3.jpg",
+  ],
 };
 
 const descriptionsByCategory: Record<string, string> = {
@@ -54,6 +60,8 @@ const descriptionsByCategory: Record<string, string> = {
     "Chaveiro artesanal feito à mão em crochê (amigurumi), um mimo cheio de personalidade. Feito sob encomenda.",
   "Fantoches e Marionetes":
     "Fantoche de mão feito à mão em crochê, com espaço para os dedinhos brincarem de contar histórias. Feito sob encomenda.",
+  "Decoração para Casa":
+    "Peça decorativa feita à mão em crochê, para deixar a casa com mais charme e aconchego. Feita sob encomenda.",
   Outros: "Peça artesanal feita à mão em crochê (técnica amigurumi). Feita sob encomenda.",
 };
 
@@ -63,6 +71,7 @@ const realImagesBySlug: Record<string, string> = {
   "girafa-da-linha-safari-em-amigurumi": "/products/girafa-da-linha-safari-em-amigurumi.png",
   "leao-em-amigurumi": "/products/leao-em-amigurumi.png",
   "boneca-mia-em-amigurumi": "/products/boneca-mia-em-amigurumi.jpg",
+  "sao-francisco-em-amigurumi": "/products/sao-francisco-em-amigurumi.jpg",
 };
 
 // Descrições específicas por produto — têm prioridade sobre o texto genérico
@@ -138,7 +147,7 @@ const descriptionsBySlug: Record<string, string> = {
   "coelha-em-amigurumi":
     "Coelhinha feita à mão em crochê, com orelhas compridas, laço e vestidinho rosa. Uma peça delicada e cheia de charme para presentear. Feita sob encomenda. (Preço estimado — a confirmar.)",
   "vovo-em-amigurumi":
-    "Vovozinha em crochê, feita à mão com touca branca, laço vermelho e óculos — uma peça cheia de carinho para presentear ou completar a família de amigurumi. Feita sob encomenda. (Preço estimado — a confirmar; foto ainda pendente.)",
+    "Vovozinha em crochê, feita à mão com chapeuzinho branco, laço rosa e óculos — uma peça cheia de carinho para presentear ou completar a família de amigurumi. Feita sob encomenda. (Preço estimado — a confirmar.)",
   "bailarina-em-amigurumi":
     "Bailarina em crochê, feita à mão com tutu rosa em camadas e sapatilhas amarradinhas. Uma peça delicada para quem ama dança. Feita sob encomenda. (Preço estimado — a confirmar; foto ainda pendente.)",
   "boneca-de-pijama-em-amigurumi":
@@ -165,6 +174,22 @@ const descriptionsBySlug: Record<string, string> = {
     "Shrek em crochê, feito à mão com orelhas pontudas e roupa medieval — direto do pântano para a estante. Uma peça cheia de personalidade para os fãs do ogro. Feito sob encomenda. (Preço estimado — a confirmar.)",
   "coala-em-amigurumi":
     "Coala cinza feito à mão em crochê, fofo e tranquilo, com um lacinho no pescoço. Uma companhia macia para qualquer idade. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "santo-antonio-em-amigurumi":
+    "Santo Antônio em crochê, feito à mão segurando o Menino Jesus no colo. Uma peça cheia de significado para quem tem devoção ao santo. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "chaveiro-coelho-em-amigurumi":
+    "Chaveiro de coelhinho branco em crochê, pequeno e fofo, feito à mão. Um mimo delicado para levar na bolsa ou na mochila. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "chaveiro-gatinho-em-amigurumi":
+    "Chaveiro de gatinho amarelo em crochê, pequeno e cheio de charme, feito à mão. Um mimo fofo para presentear ou usar no dia a dia. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "maquina-de-costura-em-amigurumi":
+    "Máquina de costura em miniatura, toda feita à mão em crochê — um mimo perfeito para quem também é do ramo da costura e do artesanato. Feita sob encomenda. (Preço estimado — a confirmar.)",
+  "carrinho-de-cenoura-em-amigurumi":
+    "Carrinho em formato de cenourinha, feito à mão em crochê, com rodinhas e tudo. Uma peça divertida para decorar ou para o Dia das Crianças/Páscoa. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "coelhinho-branco-em-amigurumi":
+    "Coelhinho branco simples, feito à mão em crochê, com um laço azul no pescoço. Uma peça fofa e delicada para qualquer ocasião. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "cesta-pato-em-amigurumi":
+    "Cestinha em formato de pato, toda feita à mão em crochê, com espaço interno para guardar mimos, docinhos ou lembrancinhas. Feita sob encomenda. (Preço estimado — a confirmar.)",
+  "menino-aviador-em-amigurumi":
+    "Menino aviador em crochê, feito à mão com touca e óculos de aviador. Uma peça cheia de aventura e charme para o quarto das crianças. Feito sob encomenda. (Preço estimado — a confirmar.)",
 };
 
 export type SeedProduct = RawProduct & {
@@ -250,7 +275,7 @@ const manualProducts: (RawProduct & { image: string; description?: string })[] =
     priceTo: 150,
     options: [],
     mlItemId: "CUSTOM-VOVO",
-    image: "/products/placeholder.svg",
+    image: "/products/vovo-em-amigurumi.jpg",
     description: "",
   },
   {
@@ -397,6 +422,94 @@ const manualProducts: (RawProduct & { image: string; description?: string })[] =
     options: [],
     mlItemId: "CUSTOM-COALA",
     image: "/products/coala-em-amigurumi.jpg",
+    description: "",
+  },
+  {
+    slug: "santo-antonio-em-amigurumi",
+    title: "Santo Antônio Em Amigurumi",
+    category: "Bichinhos e Bonecas",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-SANTO-ANTONIO",
+    image: "/products/santo-antonio-em-amigurumi.jpg",
+    description: "",
+  },
+  {
+    slug: "chaveiro-coelho-em-amigurumi",
+    title: "Chaveiro Coelho Em Amigurumi",
+    category: "Chaveiros",
+    priceFrom: 60,
+    priceTo: 60,
+    options: [],
+    mlItemId: "CUSTOM-CHAVEIRO-COELHO",
+    image: "/products/chaveiro-coelho-em-amigurumi.jpg",
+    description: "",
+  },
+  {
+    slug: "chaveiro-gatinho-em-amigurumi",
+    title: "Chaveiro Gatinho Em Amigurumi",
+    category: "Chaveiros",
+    priceFrom: 60,
+    priceTo: 60,
+    options: [],
+    mlItemId: "CUSTOM-CHAVEIRO-GATINHO",
+    image: "/products/chaveiro-gatinho-em-amigurumi.jpg",
+    description: "",
+  },
+  {
+    slug: "maquina-de-costura-em-amigurumi",
+    title: "Máquina De Costura Em Amigurumi",
+    category: "Decoração para Casa",
+    priceFrom: 90,
+    priceTo: 90,
+    options: [],
+    mlItemId: "CUSTOM-MAQUINA-COSTURA",
+    image: "/products/maquina-de-costura-em-amigurumi.jpg",
+    description: "",
+  },
+  {
+    slug: "carrinho-de-cenoura-em-amigurumi",
+    title: "Carrinho De Cenoura Em Amigurumi",
+    category: "Bichinhos e Bonecas",
+    priceFrom: 90,
+    priceTo: 90,
+    options: [],
+    mlItemId: "CUSTOM-CARRINHO-CENOURA",
+    image: "/products/carrinho-de-cenoura-em-amigurumi.jpg",
+    description: "",
+  },
+  {
+    slug: "coelhinho-branco-em-amigurumi",
+    title: "Coelhinho Branco Em Amigurumi",
+    category: "Bichinhos e Bonecas",
+    priceFrom: 60,
+    priceTo: 60,
+    options: [],
+    mlItemId: "CUSTOM-COELHINHO-BRANCO",
+    image: "/products/coelhinho-branco-em-amigurumi.jpg",
+    description: "",
+  },
+  {
+    slug: "cesta-pato-em-amigurumi",
+    title: "Cesta Pato Em Amigurumi",
+    category: "Decoração para Casa",
+    priceFrom: 120,
+    priceTo: 120,
+    options: [],
+    mlItemId: "CUSTOM-CESTA-PATO",
+    image: "/products/cesta-pato-em-amigurumi.jpg",
+    description: "",
+  },
+  {
+    slug: "menino-aviador-em-amigurumi",
+    title: "Menino Aviador Em Amigurumi",
+    category: "Bonecos e Bebês",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-MENINO-AVIADOR",
+    image: "/products/menino-aviador-em-amigurumi.jpg",
     description: "",
   },
 ];
