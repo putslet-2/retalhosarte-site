@@ -26,16 +26,24 @@ const extraImagesBySlug: Record<string, string[]> = {
     "/products/girafa-da-linha-safari-em-amigurumi-costas.png",
   ],
   "coelha-em-amigurumi": ["/products/coelha-em-amigurumi-costas.jpg"],
-  "gatinho-em-amigurumi": ["/products/gatinho-em-amigurumi-lado.jpg"],
+  "gatinho-em-amigurumi": [
+    "/products/gatinho-em-amigurumi-lado.jpg",
+    "/products/gatinho-em-amigurumi-costas.jpg",
+  ],
   "coelho-em-amigurumi": [
     "/products/coelho-em-amigurumi-2.jpg",
     "/products/coelho-em-amigurumi-estudio.jpg",
+    "/products/coelho-em-amigurumi-3.jpg",
   ],
   "fantoche-girafa-em-amigurumi": ["/products/fantoche-girafa-em-amigurumi-2.jpg"],
   "presepio-em-amigurumi-4-pecas": [
     "/products/presepio-em-amigurumi-4-pecas-vaquinha-detalhe.png",
   ],
-  "shrek-em-amigurumi": ["/products/shrek-em-amigurumi-costas.jpg"],
+  "shrek-em-amigurumi": [
+    "/products/shrek-em-amigurumi-costas.jpg",
+    "/products/shrek-em-amigurumi-lado.jpg",
+  ],
+  "coala-em-amigurumi": ["/products/coala-em-amigurumi-lado.jpg"],
   "santo-antonio-em-amigurumi": ["/products/santo-antonio-em-amigurumi-costas.jpg"],
   "cesta-pato-em-amigurumi": [
     "/products/cesta-pato-em-amigurumi-2.jpg",
@@ -421,7 +429,7 @@ const manualProducts: (RawProduct & { image: string; description?: string })[] =
     priceTo: 150,
     options: [],
     mlItemId: "CUSTOM-COALA",
-    image: "/products/coala-em-amigurumi.jpg",
+    image: "/products/coala-em-amigurumi-frente.jpg",
     description: "",
   },
   {
