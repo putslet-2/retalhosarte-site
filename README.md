@@ -18,9 +18,11 @@ ocupada por outro projeto, o Next avisa no terminal qual porta ele usou).
 
 ## Banco de dados
 
-O site usa [Prisma](https://www.prisma.io) com um banco **SQLite local**
-(arquivo `dev.db`, criado automaticamente — não precisa instalar nada). Ele
-guarda três coisas:
+O site usa [Prisma](https://www.prisma.io) com um banco **Postgres na nuvem**
+(Prisma Postgres, projeto `retalhosarte-site`, região Europa/Frankfurt —
+painel em [console.prisma.io](https://console.prisma.io)). Local e produção
+usam o mesmo banco por enquanto — dá pra separar depois se fizer sentido. Ele
+guarda quatro coisas:
 
 - **Produtos** (`Product` / `ProductOption` / `ProductImage`) — o catálogo da loja.
 - **Clientes** (`Customer`) — nome, e-mail e telefone de quem compra.
@@ -71,23 +73,6 @@ de novo — só os produtos novos entram, o resto fica como está.
 - **Preços estimados.** Elefante e macaquinho foram cadastrados com preço
   estimado (R$150) até a Retalhos Arte confirmar o valor certo — também dá
   pra ajustar no Prisma Studio.
-
-### Publicando em produção (trocando pra Postgres)
-
-SQLite é ótimo para desenvolver, mas é um arquivo local — não sobrevive num
-servidor sem disco persistente como a Vercel. Antes de publicar o site de
-verdade, é preciso trocar para um banco Postgres na nuvem (ex:
-[Neon](https://neon.com), tem plano gratuito). Isso envolve mais que só trocar
-a variável de ambiente — me avise quando for a hora que eu ajusto:
-
-1. `prisma/schema.prisma`: trocar `provider = "sqlite"` para `provider =
-   "postgresql"`.
-2. `src/lib/db.ts`: trocar o adapter `PrismaBetterSqlite3` para `PrismaPg` (do
-   pacote `@prisma/adapter-pg`).
-3. Rodar `npx prisma migrate dev` de novo apontando pro banco Postgres, e
-   `npm run db:seed` para popular o catálogo lá.
-4. Configurar a variável `DATABASE_URL` (connection string do Postgres) tanto
-   local quanto no painel da Vercel.
 
 ## Cupons de desconto
 
@@ -148,8 +133,9 @@ O jeito mais simples de publicar um site Next.js é o [Vercel](https://vercel.co
 2. Em [vercel.com/new](https://vercel.com/new), importe o repositório.
 3. Nas configurações do projeto na Vercel, adicione as variáveis de ambiente
    `MP_ACCESS_TOKEN` (com o Access Token de produção), `NEXT_PUBLIC_SITE_URL`
-   (com `https://retalhosarte.com.br`) e `DATABASE_URL` (connection string do
-   Postgres — veja a seção "Banco de dados" acima).
+   (com `https://retalhosarte.com.br`) e `DATABASE_URL` (a mesma connection
+   string do Postgres que já está em `.env` local — o banco na nuvem já está
+   pronto, é só usar a mesma).
 4. Depois do primeiro deploy, em Project Settings → Domains, adicione
    `retalhosarte.com.br` e siga as instruções — a Vercel mostra os registros
    DNS (geralmente um registro tipo `A` ou `CNAME`) que precisam ser
