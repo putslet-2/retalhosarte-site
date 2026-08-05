@@ -92,6 +92,11 @@ export async function POST(request: Request) {
   const siteUrl = getSiteUrl();
   const accessToken = process.env.MP_ACCESS_TOKEN;
 
+  // O Mercado Pago rejeita `auto_return` quando back_urls.success não é um
+  // domínio público (ex: localhost em desenvolvimento) — nesse caso, ainda
+  // mandamos os back_urls, só sem o retorno automático.
+  const isPublicUrl = /^https?:\/\/(?!localhost|127\.0\.0\.1)/.test(siteUrl);
+
   try {
     const client = getMercadoPagoClient();
     const preference = new Preference(client);
@@ -111,8 +116,8 @@ export async function POST(request: Request) {
           pending: `${siteUrl}/checkout/pendente`,
           failure: `${siteUrl}/checkout/falha`,
         },
-        auto_return: "approved",
-        notification_url: `${siteUrl}/api/webhook/mercadopago`,
+        ...(isPublicUrl ? { auto_return: "approved" as const } : {}),
+        notification_url: isPublicUrl ? `${siteUrl}/api/webhook/mercadopago` : undefined,
         statement_descriptor: "RETALHOSARTE",
       },
     });
@@ -129,7 +134,12 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Erro ao criar preferência no Mercado Pago:", error);
     await prisma.order.update({ where: { id: order.id }, data: { status: "cancelled" } });
-    const message = error instanceof Error ? error.message : "Erro desconhecido.";
+    const message =
+      error instanceof Error
+        ? error.message
+        : typeof error === "object" && error && "message" in error
+          ? String((error as { message: unknown }).message)
+          : "Erro desconhecido.";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
