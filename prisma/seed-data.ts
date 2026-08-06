@@ -54,8 +54,11 @@ const extraImagesBySlug: Record<string, string[]> = {
   "bichinhos-do-presepio-em-amigurumi-3-pecas": [
     "/products/bichinhos-do-presepio-em-amigurumi-3-pecas-maria.jpg",
   ],
-  "sao-francisco-em-amigurumi": ["/products/sao-francisco-em-amigurumi-estudio.jpg"],
-  "monge-em-amigurumi": ["/products/monge-em-amigurumi-costas.jpg"],
+  "sao-francisco-em-amigurumi": [
+    "/products/sao-francisco-em-amigurumi-estudio.jpg",
+    "/products/monge-em-amigurumi.jpg",
+    "/products/monge-em-amigurumi-costas.jpg",
+  ],
   "porquinho-em-amigurumi": [
     "/products/porquinho-em-amigurumi-lado.jpg",
     "/products/porquinho-em-amigurumi-costas.jpg",
@@ -201,8 +204,6 @@ const descriptionsBySlug: Record<string, string> = {
     "Shrek em crochê, feito à mão com orelhas pontudas e roupa medieval — direto do pântano para a estante. Uma peça cheia de personalidade para os fãs do ogro. Feito sob encomenda. (Preço estimado — a confirmar.)",
   "coala-em-amigurumi":
     "Coala cinza feito à mão em crochê, fofo e tranquilo, com um lacinho no pescoço. Uma companhia macia para qualquer idade. Feito sob encomenda. (Preço estimado — a confirmar.)",
-  "monge-em-amigurumi":
-    "Monge em crochê, feito à mão com hábito e capuz, acompanhado de seu passarinho e cachorrinho fiéis. Uma peça cheia de significado e ternura. Feito sob encomenda. (Preço estimado — a confirmar.)",
   "porquinho-em-amigurumi":
     "Porquinho rosa feito à mão em crochê, com botinhas marrons e um laço verde-água. Uma peça fofa e cheia de charme. Feito sob encomenda. (Preço estimado — a confirmar.)",
   "papai-noel-de-oculos-em-amigurumi":
@@ -460,17 +461,6 @@ const manualProducts: (RawProduct & { image: string; description?: string })[] =
     options: [],
     mlItemId: "CUSTOM-MENINO-AVIADOR",
     image: "/products/menino-aviador-em-amigurumi.jpg",
-    description: "",
-  },
-  {
-    slug: "monge-em-amigurumi",
-    title: "Monge Em Amigurumi",
-    category: "Bichinhos e Bonecas",
-    priceFrom: 150,
-    priceTo: 150,
-    options: [],
-    mlItemId: "CUSTOM-MONGE",
-    image: "/products/monge-em-amigurumi.jpg",
     description: "",
   },
   {
