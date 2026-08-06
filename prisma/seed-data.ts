@@ -63,9 +63,9 @@ const extraImagesBySlug: Record<string, string[]> = {
     "/products/papai-noel-de-oculos-em-amigurumi-lado.jpg",
     "/products/papai-noel-de-oculos-em-amigurumi-costas.jpg",
   ],
-  "menino-ajudante-papai-noel-em-amigurumi": [
-    "/products/menino-ajudante-papai-noel-em-amigurumi-costas.jpg",
-    "/products/menino-ajudante-papai-noel-em-amigurumi-lado.jpg",
+  "papai-noel-com-arvore-em-amigurumi": [
+    "/products/papai-noel-com-arvore-em-amigurumi-costas.jpg",
+    "/products/papai-noel-com-arvore-em-amigurumi-lado.jpg",
   ],
   "urso-polar-em-amigurumi": [
     "/products/urso-polar-em-amigurumi-costas.jpg",
@@ -108,7 +108,6 @@ const realImagesBySlug: Record<string, string> = {
   "sao-francisco-em-amigurumi": "/products/sao-francisco-em-amigurumi.jpg",
   "bichinhos-do-presepio-em-amigurumi-3-pecas":
     "/products/bichinhos-do-presepio-em-amigurumi-3-pecas.jpg",
-  "presepio-em-amigurumi-3-pecas": "/products/bichinhos-do-presepio-em-amigurumi-3-pecas.jpg",
   "santo-carlos-acutis-em-amigurumi": "/products/santo-carlos-acutis-em-amigurumi.jpg",
 };
 
@@ -172,8 +171,6 @@ const descriptionsBySlug: Record<string, string> = {
     "Bichinhos do presépio em crochê, um conjunto de 3 peças feitas à mão para compor a cena do Natal com muita fofura. Feito sob encomenda.",
   "presepio-de-natal-em-amigurumi-5-pecas":
     "Presépio de Natal completo em crochê, com 5 peças feitas à mão para contar a história do Natal com todo o charme do amigurumi. Feito sob encomenda.",
-  "presepio-em-amigurumi-3-pecas":
-    "Presépio em crochê com 3 peças feitas à mão, perfeito para quem busca uma decoração natalina compacta e cheia de significado. Feito sob encomenda.",
   "presepio-em-amigurumi-4-pecas":
     "Presépio em crochê com 4 peças feitas à mão — José, Maria e o Menino Jesus, acompanhados do bichinho de sua escolha (burrinho, ovelha ou vaquinha). Uma cena natalina fofa e cheia de significado. Feito sob encomenda.",
   "presepio-em-amigurumi-completo-6-pecas":
@@ -186,22 +183,8 @@ const descriptionsBySlug: Record<string, string> = {
     "Coelhinha feita à mão em crochê, com orelhas compridas, laço e vestidinho rosa. Uma peça delicada e cheia de charme para presentear. Feita sob encomenda. (Preço estimado — a confirmar.)",
   "vovo-em-amigurumi":
     "Vovozinha em crochê, feita à mão com chapeuzinho branco, laço rosa e óculos — uma peça cheia de carinho para presentear ou completar a família de amigurumi. Feita sob encomenda. (Preço estimado — a confirmar.)",
-  "bailarina-em-amigurumi":
-    "Bailarina em crochê, feita à mão com tutu rosa em camadas e sapatilhas amarradinhas. Uma peça delicada para quem ama dança. Feita sob encomenda. (Preço estimado — a confirmar; foto ainda pendente.)",
   "boneca-de-pijama-em-amigurumi":
     "Boneca de pijama feita à mão em crochê, pronta para uma noite de sono tranquila. Disponível nas cores azul e rosa. Feita sob encomenda. (Preço estimado — a confirmar; foto ainda pendente.)",
-  "batman-em-amigurumi":
-    "Batman em crochê, feito à mão com capuz, capa e o clássico emblema do morcego. Uma peça cheia de personalidade para os fãs do herói. Feito sob encomenda. (Preço estimado — a confirmar; foto ainda pendente.)",
-  "super-homem-em-amigurumi":
-    "Super-Homem em crochê, feito à mão com capa vermelha e o brasão clássico no peito. Uma peça cheia de super-poderes de fofura. Feito sob encomenda. (Preço estimado — a confirmar; foto ainda pendente.)",
-  "dragaozinho-em-amigurumi":
-    "Dragãozinho em crochê, feito à mão com escamas verdes, capuz e botinhas — uma aventura medieval cheia de fofura para os pequenos. Feito sob encomenda. (Preço estimado — a confirmar; foto ainda pendente.)",
-  "nossa-senhora-de-guadalupe-em-amigurumi":
-    "Nossa Senhora de Guadalupe em crochê, feita à mão com manto azul, detalhes dourados e terço. Uma peça especial de devoção. Feita sob encomenda. (Preço estimado — a confirmar; foto ainda pendente.)",
-  "elefantinho-em-amigurumi":
-    "Elefantinho simples feito à mão em crochê, com orelhas grandes e um jeito desengonçado super fofo. Feito sob encomenda. (Preço estimado — a confirmar; foto ainda pendente.)",
-  "macaco-em-amigurumi":
-    "Macaquinho simples feito à mão em crochê, sem roupinha, só com a fofura natural. Feito sob encomenda. (Preço estimado — a confirmar; foto ainda pendente.)",
   "gatinho-em-amigurumi":
     "Gatinho amarelo feito à mão em crochê, simples e fofo, com patinhas brancas. Uma companhia charmosa para o dia a dia. Feito sob encomenda. (Preço estimado — a confirmar.)",
   "gatinho-de-macacao-em-amigurumi":
@@ -218,8 +201,8 @@ const descriptionsBySlug: Record<string, string> = {
     "Porquinho rosa feito à mão em crochê, com botinhas marrons e um laço verde-água. Uma peça fofa e cheia de charme. Feito sob encomenda. (Preço estimado — a confirmar.)",
   "papai-noel-de-oculos-em-amigurumi":
     "Papai Noel clássico em crochê, feito à mão com óculos redondos, barba branca fofinha e cinto dourado. Uma peça caprichada para decorar o Natal. Feito sob encomenda. (Preço estimado — a confirmar.)",
-  "menino-ajudante-papai-noel-em-amigurumi":
-    "Menino ajudante do Papai Noel em crochê, feito à mão com gorrinho, suspensórios e uma arvorezinha de Natal na mão. Uma peça cheia de fofura natalina. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "papai-noel-com-arvore-em-amigurumi":
+    "Papai Noel em crochê, feito à mão com gorro, suspensórios e uma arvorezinha de Natal na mão. Uma peça cheia de fofura natalina. Feito sob encomenda. (Preço estimado — a confirmar.)",
   "urso-polar-em-amigurumi":
     "Urso polar em crochê, feito à mão com touca e cachecol listrados. Uma peça fofa e aconchegante para os dias frios. Feito sob encomenda. (Preço estimado — a confirmar.)",
   "unicornio-em-amigurumi":
@@ -331,17 +314,6 @@ const manualProducts: (RawProduct & { image: string; description?: string })[] =
     description: "",
   },
   {
-    slug: "bailarina-em-amigurumi",
-    title: "Bailarina Em Amigurumi",
-    category: "Bonecos e Bebês",
-    priceFrom: 150,
-    priceTo: 150,
-    options: [],
-    mlItemId: "CUSTOM-BAILARINA",
-    image: "/products/placeholder.svg",
-    description: "",
-  },
-  {
     slug: "boneca-de-pijama-em-amigurumi",
     title: "Boneca De Pijama Em Amigurumi",
     category: "Bonecos e Bebês",
@@ -363,72 +335,6 @@ const manualProducts: (RawProduct & { image: string; description?: string })[] =
     ],
     mlItemId: "CUSTOM-PIJAMA",
     image: "/products/boneca-de-pijama-em-amigurumi-azul.jpg",
-    description: "",
-  },
-  {
-    slug: "batman-em-amigurumi",
-    title: "Batman Em Amigurumi",
-    category: "Bichinhos e Bonecas",
-    priceFrom: 150,
-    priceTo: 150,
-    options: [],
-    mlItemId: "CUSTOM-BATMAN",
-    image: "/products/placeholder.svg",
-    description: "",
-  },
-  {
-    slug: "super-homem-em-amigurumi",
-    title: "Super-Homem Em Amigurumi",
-    category: "Bichinhos e Bonecas",
-    priceFrom: 150,
-    priceTo: 150,
-    options: [],
-    mlItemId: "CUSTOM-SUPERHOMEM",
-    image: "/products/placeholder.svg",
-    description: "",
-  },
-  {
-    slug: "dragaozinho-em-amigurumi",
-    title: "Dragãozinho Em Amigurumi",
-    category: "Pelúcias",
-    priceFrom: 150,
-    priceTo: 150,
-    options: [],
-    mlItemId: "CUSTOM-DRAGAOZINHO",
-    image: "/products/placeholder.svg",
-    description: "",
-  },
-  {
-    slug: "nossa-senhora-de-guadalupe-em-amigurumi",
-    title: "Nossa Senhora De Guadalupe Em Amigurumi",
-    category: "Bichinhos e Bonecas",
-    priceFrom: 150,
-    priceTo: 150,
-    options: [],
-    mlItemId: "CUSTOM-GUADALUPE",
-    image: "/products/placeholder.svg",
-    description: "",
-  },
-  {
-    slug: "elefantinho-em-amigurumi",
-    title: "Elefantinho Em Amigurumi",
-    category: "Bichinhos e Bonecas",
-    priceFrom: 150,
-    priceTo: 150,
-    options: [],
-    mlItemId: "CUSTOM-ELEFANTINHO",
-    image: "/products/placeholder.svg",
-    description: "",
-  },
-  {
-    slug: "macaco-em-amigurumi",
-    title: "Macaco Em Amigurumi",
-    category: "Bichinhos e Bonecas",
-    priceFrom: 150,
-    priceTo: 150,
-    options: [],
-    mlItemId: "CUSTOM-MACACO",
-    image: "/products/placeholder.svg",
     description: "",
   },
   {
@@ -608,14 +514,14 @@ const manualProducts: (RawProduct & { image: string; description?: string })[] =
     description: "",
   },
   {
-    slug: "menino-ajudante-papai-noel-em-amigurumi",
-    title: "Menino Ajudante Do Papai Noel Em Amigurumi",
+    slug: "papai-noel-com-arvore-em-amigurumi",
+    title: "Papai Noel Com Árvore Em Amigurumi",
     category: "Natal",
     priceFrom: 150,
     priceTo: 150,
     options: [],
-    mlItemId: "CUSTOM-MENINO-AJUDANTE",
-    image: "/products/menino-ajudante-papai-noel-em-amigurumi.jpg",
+    mlItemId: "CUSTOM-PAPAI-NOEL-ARVORE",
+    image: "/products/papai-noel-com-arvore-em-amigurumi.jpg",
     description: "",
   },
   {
@@ -661,13 +567,47 @@ function describe(p: { slug: string; category: string }): string {
   );
 }
 
+// Produtos da planilha do Mercado Livre removidos do site por ainda não
+// termos foto real deles. Continuam na planilha original (products-raw.json)
+// — é só tirar daqui quando a foto chegar.
+const semFotoAindaSlugs = new Set([
+  "boneca-costureira-em-amigurumi",
+  "casal-de-vovo-e-vovo-em-amigurumi",
+  "chaveiro-de-caneca-de-chopp-em-amigurumi",
+  "crocodilo-zuri-em-amigurumi",
+  "dinossauro-em-amigurumi",
+  "emilia-em-amigurumi",
+  "fofolete-em-amigurumi",
+  "nossa-senhora-aparecida-em-amigurumi",
+  "nossa-senhora-de-fatima-em-amigurumi",
+  "olaf-em-amigurumi-boneco-de-neve-frozen-26-cm-feito-a-mao",
+  "panda-em-amigurumi",
+  "papai-noel-de-chinelo-verao",
+  "papai-noel-e-mamae-noel-em-amigurumi",
+  "papai-noel-em-amigurumi-brinde",
+  "papai-noel-gordinho-em-amigurumi",
+  "presepio-de-natal-em-amigurumi-5-pecas",
+  "presepio-em-amigurumi-completo-6-pecas",
+  "ursinho-com-jardineira-de-amigurumi",
+  "zaya-boneca-yoga-em-amigurumi",
+  "zebrinha-em-amigurumi",
+]);
+
+// Anúncios duplicados no Mercado Livre — mesmo produto físico, listado duas
+// vezes com nome/preço um pouco diferentes. Mantém só um no site.
+const duplicadosSlugs = new Set([
+  "presepio-em-amigurumi-3-pecas", // duplicado de bichinhos-do-presepio-em-amigurumi-3-pecas
+]);
+
 export const seedProducts: SeedProduct[] = [
-  ...(rawProducts as RawProduct[]).map((p) => ({
-    ...p,
-    image: realImagesBySlug[p.slug] ?? "/products/placeholder.svg",
-    images: extraImagesBySlug[p.slug] ?? [],
-    description: describe(p),
-  })),
+  ...(rawProducts as RawProduct[])
+    .filter((p) => !semFotoAindaSlugs.has(p.slug) && !duplicadosSlugs.has(p.slug))
+    .map((p) => ({
+      ...p,
+      image: realImagesBySlug[p.slug] ?? "/products/placeholder.svg",
+      images: extraImagesBySlug[p.slug] ?? [],
+      description: describe(p),
+    })),
   ...manualProducts.map((p) => ({
     ...p,
     images: extraImagesBySlug[p.slug] ?? [],

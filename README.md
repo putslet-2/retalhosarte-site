@@ -60,19 +60,22 @@ gerar a planilha de novo (Mercado Livre → Anúncios → Anunciar em lote →
 Baixar planilha), me mandar, e eu atualizo o `products-raw.json` e rodo o seed
 de novo — só os produtos novos entram, o resto fica como está.
 
-**O que falta preencher:**
+**Produtos sem foto ficam fora do site.** Combinamos que só entra no catálogo
+quem já tem foto real — nada de desenho placeholder. Produtos da planilha do
+Mercado Livre que ainda não têm foto ficam listados no `semFotoAindaSlugs`
+(início de [`prisma/seed-data.ts`](prisma/seed-data.ts)) — continuam na
+planilha original, só não aparecem no site. Assim que a foto chegar, é só
+tirar o slug dessa lista e rodar o seed de novo. Para conferir a qualquer
+momento quais produtos estão sem foto: `npx tsx prisma/list-placeholder.ts`.
 
-- **Fotos reais.** Vários produtos ainda usam um desenho placeholder
-  (`public/products/placeholder.svg`). Já tenho fotos reais de 6 produtos
-  (presépio de 4 peças, girafinha, girafa da linha safari, leão, elefante e
-  macaquinho). Pra adicionar mais: coloque o arquivo em `public/products/` e
-  atualize o campo `image` do produto no Prisma Studio (ou no seed, se for
-  antes de popular o banco).
+**O que falta:**
+
 - **Descrições reais.** As descrições atuais são um texto genérico por
-  categoria — dá pra editar produto por produto no Prisma Studio.
-- **Preços estimados.** Elefante e macaquinho foram cadastrados com preço
-  estimado (R$150) até a Retalhos Arte confirmar o valor certo — também dá
-  pra ajustar no Prisma Studio.
+  categoria ou escritas a partir da foto — dá pra editar produto por produto
+  no Prisma Studio.
+- **Preços estimados.** Produtos novos (sem código de anúncio do Mercado
+  Livre) foram cadastrados com preço estimado (R$150) até a Retalhos Arte
+  confirmar o valor certo — também dá pra ajustar no Prisma Studio.
 
 ## Cupons de desconto
 
