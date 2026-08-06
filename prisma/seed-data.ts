@@ -49,7 +49,38 @@ const extraImagesBySlug: Record<string, string[]> = {
     "/products/cesta-pato-em-amigurumi-2.jpg",
     "/products/cesta-pato-em-amigurumi-3.jpg",
   ],
+  "bichinhos-do-presepio-em-amigurumi-3-pecas": [
+    "/products/bichinhos-do-presepio-em-amigurumi-3-pecas-maria.jpg",
+  ],
+  "sao-francisco-em-amigurumi": ["/products/sao-francisco-em-amigurumi-estudio.jpg"],
+  "monge-em-amigurumi": ["/products/monge-em-amigurumi-costas.jpg"],
+  "porquinho-em-amigurumi": [
+    "/products/porquinho-em-amigurumi-lado.jpg",
+    "/products/porquinho-em-amigurumi-costas.jpg",
+  ],
+  "papai-noel-de-oculos-em-amigurumi": [
+    "/products/papai-noel-de-oculos-em-amigurumi-lado.jpg",
+    "/products/papai-noel-de-oculos-em-amigurumi-costas.jpg",
+  ],
+  "menino-ajudante-papai-noel-em-amigurumi": [
+    "/products/menino-ajudante-papai-noel-em-amigurumi-costas.jpg",
+    "/products/menino-ajudante-papai-noel-em-amigurumi-lado.jpg",
+  ],
+  "urso-polar-em-amigurumi": [
+    "/products/urso-polar-em-amigurumi-costas.jpg",
+    "/products/urso-polar-em-amigurumi-lado.jpg",
+  ],
+  "unicornio-em-amigurumi": [
+    "/products/unicornio-em-amigurumi-sentado.jpg",
+    "/products/unicornio-em-amigurumi-costas.jpg",
+  ],
 };
+
+// A planilha do presépio de 4 peças já tinha o burrinho/ovelha/vaquinha como
+// variação — essa foto extra mostra o conjunto completo com a vaquinha.
+extraImagesBySlug["presepio-em-amigurumi-4-pecas"].push(
+  "/products/presepio-em-amigurumi-4-pecas-vaquinha-completo.jpg"
+);
 
 const descriptionsByCategory: Record<string, string> = {
   "Presépios":
@@ -80,6 +111,9 @@ const realImagesBySlug: Record<string, string> = {
   "leao-em-amigurumi": "/products/leao-em-amigurumi.png",
   "boneca-mia-em-amigurumi": "/products/boneca-mia-em-amigurumi.jpg",
   "sao-francisco-em-amigurumi": "/products/sao-francisco-em-amigurumi.jpg",
+  "bichinhos-do-presepio-em-amigurumi-3-pecas":
+    "/products/bichinhos-do-presepio-em-amigurumi-3-pecas.jpg",
+  "santo-carlos-acutis-em-amigurumi": "/products/santo-carlos-acutis-em-amigurumi.jpg",
 };
 
 // Descrições específicas por produto — têm prioridade sobre o texto genérico
@@ -182,6 +216,20 @@ const descriptionsBySlug: Record<string, string> = {
     "Shrek em crochê, feito à mão com orelhas pontudas e roupa medieval — direto do pântano para a estante. Uma peça cheia de personalidade para os fãs do ogro. Feito sob encomenda. (Preço estimado — a confirmar.)",
   "coala-em-amigurumi":
     "Coala cinza feito à mão em crochê, fofo e tranquilo, com um lacinho no pescoço. Uma companhia macia para qualquer idade. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "monge-em-amigurumi":
+    "Monge em crochê, feito à mão com hábito e capuz, acompanhado de seu passarinho e cachorrinho fiéis. Uma peça cheia de significado e ternura. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "porquinho-em-amigurumi":
+    "Porquinho rosa feito à mão em crochê, com botinhas marrons e um laço verde-água. Uma peça fofa e cheia de charme. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "papai-noel-de-oculos-em-amigurumi":
+    "Papai Noel clássico em crochê, feito à mão com óculos redondos, barba branca fofinha e cinto dourado. Uma peça caprichada para decorar o Natal. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "menino-ajudante-papai-noel-em-amigurumi":
+    "Menino ajudante do Papai Noel em crochê, feito à mão com gorrinho, suspensórios e uma arvorezinha de Natal na mão. Uma peça cheia de fofura natalina. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "urso-polar-em-amigurumi":
+    "Urso polar em crochê, feito à mão com touca e cachecol listrados. Uma peça fofa e aconchegante para os dias frios. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "unicornio-em-amigurumi":
+    "Unicórnio branco em crochê, feito à mão com juba e cauda coloridas e casquinhos rosa. Uma peça mágica e cheia de fofura. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "papai-noel-redondinho-em-amigurumi":
+    "Papai Noel redondinho em crochê, feito à mão, sentadinho e com aquele jeito fofo de pelúcia. Uma peça charmosa para a decoração de Natal. Feito sob encomenda. (Preço estimado — a confirmar.)",
   "santo-antonio-em-amigurumi":
     "Santo Antônio em crochê, feito à mão segurando o Menino Jesus no colo. Uma peça cheia de significado para quem tem devoção ao santo. Feito sob encomenda. (Preço estimado — a confirmar.)",
   "chaveiro-coelho-em-amigurumi":
@@ -304,11 +352,21 @@ const manualProducts: (RawProduct & { image: string; description?: string })[] =
     priceFrom: 150,
     priceTo: 150,
     options: [
-      { label: "Azul", price: 150, mlItemId: "CUSTOM-PIJAMA-AZUL" },
-      { label: "Rosa", price: 150, mlItemId: "CUSTOM-PIJAMA-ROSA" },
+      {
+        label: "Azul",
+        price: 150,
+        mlItemId: "CUSTOM-PIJAMA-AZUL",
+        image: "/products/boneca-de-pijama-em-amigurumi-azul.jpg",
+      },
+      {
+        label: "Rosa",
+        price: 150,
+        mlItemId: "CUSTOM-PIJAMA-ROSA",
+        image: "/products/boneca-de-pijama-em-amigurumi-rosa.jpg",
+      },
     ],
     mlItemId: "CUSTOM-PIJAMA",
-    image: "/products/placeholder.svg",
+    image: "/products/boneca-de-pijama-em-amigurumi-azul.jpg",
     description: "",
   },
   {
@@ -518,6 +576,83 @@ const manualProducts: (RawProduct & { image: string; description?: string })[] =
     options: [],
     mlItemId: "CUSTOM-MENINO-AVIADOR",
     image: "/products/menino-aviador-em-amigurumi.jpg",
+    description: "",
+  },
+  {
+    slug: "monge-em-amigurumi",
+    title: "Monge Em Amigurumi",
+    category: "Bichinhos e Bonecas",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-MONGE",
+    image: "/products/monge-em-amigurumi.jpg",
+    description: "",
+  },
+  {
+    slug: "porquinho-em-amigurumi",
+    title: "Porquinho Em Amigurumi",
+    category: "Bichinhos e Bonecas",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-PORQUINHO",
+    image: "/products/porquinho-em-amigurumi.jpg",
+    description: "",
+  },
+  {
+    slug: "papai-noel-de-oculos-em-amigurumi",
+    title: "Papai Noel De Óculos Em Amigurumi",
+    category: "Natal",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-PAPAI-NOEL-OCULOS",
+    image: "/products/papai-noel-de-oculos-em-amigurumi.jpg",
+    description: "",
+  },
+  {
+    slug: "menino-ajudante-papai-noel-em-amigurumi",
+    title: "Menino Ajudante Do Papai Noel Em Amigurumi",
+    category: "Natal",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-MENINO-AJUDANTE",
+    image: "/products/menino-ajudante-papai-noel-em-amigurumi.jpg",
+    description: "",
+  },
+  {
+    slug: "urso-polar-em-amigurumi",
+    title: "Urso Polar Em Amigurumi",
+    category: "Pelúcias",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-URSO-POLAR",
+    image: "/products/urso-polar-em-amigurumi.jpg",
+    description: "",
+  },
+  {
+    slug: "unicornio-em-amigurumi",
+    title: "Unicórnio Em Amigurumi",
+    category: "Pelúcias",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-UNICORNIO",
+    image: "/products/unicornio-em-amigurumi.jpg",
+    description: "",
+  },
+  {
+    slug: "papai-noel-redondinho-em-amigurumi",
+    title: "Papai Noel Redondinho Em Amigurumi",
+    category: "Natal",
+    priceFrom: 150,
+    priceTo: 150,
+    options: [],
+    mlItemId: "CUSTOM-PAPAI-NOEL-REDONDINHO",
+    image: "/products/papai-noel-redondinho-em-amigurumi.jpg",
     description: "",
   },
 ];

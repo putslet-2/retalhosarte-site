@@ -2,6 +2,7 @@
 // mas ainda não têm nenhuma foto de galeria — assim não duplica se rodar de
 // novo, e não mexe em galerias que a Retalhos Arte já tenha organizado à
 // mão no Prisma Studio.
+import "dotenv/config";
 import { prisma } from "../src/lib/db";
 import { seedProducts } from "./seed-data";
 
