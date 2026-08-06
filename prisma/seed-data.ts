@@ -217,10 +217,8 @@ const descriptionsBySlug: Record<string, string> = {
     "Chaveiro de gatinho amarelo em crochê, pequeno e cheio de charme, feito à mão. Um mimo fofo para presentear ou usar no dia a dia. Feito sob encomenda. (Preço estimado — a confirmar.)",
   "maquina-de-costura-em-amigurumi":
     "Máquina de costura em miniatura, toda feita à mão em crochê — um mimo perfeito para quem também é do ramo da costura e do artesanato. Feita sob encomenda. (Preço estimado — a confirmar.)",
-  "carrinho-de-cenoura-em-amigurumi":
-    "Carrinho em formato de cenourinha, feito à mão em crochê, com rodinhas e tudo. Uma peça divertida para decorar ou para o Dia das Crianças/Páscoa. Feito sob encomenda. (Preço estimado — a confirmar.)",
-  "coelhinho-branco-em-amigurumi":
-    "Coelhinho branco simples, feito à mão em crochê, com um laço azul no pescoço. Uma peça fofa e delicada para qualquer ocasião. Feito sob encomenda. (Preço estimado — a confirmar.)",
+  "coelhinho-com-carrinho-de-cenoura-em-amigurumi":
+    "Coelhinho branco em crochê, com laço azul, acompanhado do seu carrinho em formato de cenourinha (com rodinhas e tudo!) — os dois feitos à mão. Um conjunto fofo e divertido. Feito sob encomenda. (Preço estimado — a confirmar.)",
   "cesta-pato-em-amigurumi":
     "Cestinha em formato de pato, toda feita à mão em crochê, com espaço interno para guardar mimos, docinhos ou lembrancinhas. Feita sob encomenda. (Preço estimado — a confirmar.)",
   "menino-aviador-em-amigurumi":
@@ -437,25 +435,14 @@ const manualProducts: (RawProduct & { image: string; description?: string })[] =
     description: "",
   },
   {
-    slug: "carrinho-de-cenoura-em-amigurumi",
-    title: "Carrinho De Cenoura Em Amigurumi",
+    slug: "coelhinho-com-carrinho-de-cenoura-em-amigurumi",
+    title: "Coelhinho Com Carrinho De Cenoura Em Amigurumi",
     category: "Bichinhos e Bonecas",
-    priceFrom: 90,
-    priceTo: 90,
+    priceFrom: 120,
+    priceTo: 120,
     options: [],
-    mlItemId: "CUSTOM-CARRINHO-CENOURA",
-    image: "/products/carrinho-de-cenoura-em-amigurumi.jpg",
-    description: "",
-  },
-  {
-    slug: "coelhinho-branco-em-amigurumi",
-    title: "Coelhinho Branco Em Amigurumi",
-    category: "Bichinhos e Bonecas",
-    priceFrom: 60,
-    priceTo: 60,
-    options: [],
-    mlItemId: "CUSTOM-COELHINHO-BRANCO",
-    image: "/products/coelhinho-branco-em-amigurumi.jpg",
+    mlItemId: "CUSTOM-COELHINHO-CARRINHO",
+    image: "/products/coelhinho-com-carrinho-de-cenoura-em-amigurumi.jpg",
     description: "",
   },
   {
