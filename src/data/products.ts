@@ -39,6 +39,20 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
   return row ? mapProduct(row) : null;
 }
 
+export async function getRelatedProducts(
+  category: string,
+  excludeSlug: string,
+  limit = 4
+): Promise<Product[]> {
+  const rows = await prisma.product.findMany({
+    where: { category, slug: { not: excludeSlug } },
+    include: { options: true, images: { orderBy: { order: "asc" } } },
+    orderBy: { title: "asc" },
+    take: limit,
+  });
+  return rows.map(mapProduct);
+}
+
 export type ResolvedCartItem = {
   title: string;
   optionLabel?: string;

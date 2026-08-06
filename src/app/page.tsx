@@ -61,6 +61,27 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+
+      <section className="mt-16 grid gap-6 rounded-3xl bg-white p-8 sm:grid-cols-[auto_1fr] sm:items-center sm:p-10">
+        <Image
+          src="/brand/logo-icon.png"
+          alt=""
+          width={96}
+          height={96}
+          className="mx-auto h-20 w-20 rounded-full object-cover sm:mx-0"
+        />
+        <div>
+          <h2 className="font-serif text-xl font-semibold text-[#5c4630]">
+            Feito à mão, ponto por ponto
+          </h2>
+          <p className="mt-2 text-[#7a6249]">
+            Cada amigurumi da Retalhos Arte é trabalhado em crochê do início ao fim — sem
+            produção em série. Como as peças são feitas sob encomenda, o prazo de entrega
+            pode variar conforme a fila de produção; entre em contato pelo WhatsApp ou
+            Instagram para combinar os detalhes do seu pedido.
+          </p>
+        </div>
+      </section>
     </div>
   );
 }
