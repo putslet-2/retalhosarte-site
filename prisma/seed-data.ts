@@ -29,6 +29,7 @@ const extraImagesBySlug: Record<string, string[]> = {
   "gatinho-em-amigurumi": [
     "/products/gatinho-em-amigurumi-lado.jpg",
     "/products/gatinho-em-amigurumi-costas.jpg",
+    "/products/gatinho-de-macacao-em-amigurumi.jpg",
   ],
   "coelho-em-amigurumi": [
     "/products/coelho-em-amigurumi-2.jpg",
@@ -75,6 +76,12 @@ const extraImagesBySlug: Record<string, string[]> = {
     "/products/unicornio-em-amigurumi-sentado.jpg",
     "/products/unicornio-em-amigurumi-costas.jpg",
   ],
+  "nossa-senhora-aparecida-em-amigurumi": [
+    "/products/nossa-senhora-aparecida-em-amigurumi-frente2.jpg",
+    "/products/nossa-senhora-aparecida-em-amigurumi-lado1.jpg",
+    "/products/nossa-senhora-aparecida-em-amigurumi-lado2.jpg",
+    "/products/nossa-senhora-aparecida-em-amigurumi-costas.jpg",
+  ],
 };
 
 const descriptionsByCategory: Record<string, string> = {
@@ -109,6 +116,7 @@ const realImagesBySlug: Record<string, string> = {
   "bichinhos-do-presepio-em-amigurumi-3-pecas":
     "/products/bichinhos-do-presepio-em-amigurumi-3-pecas.jpg",
   "santo-carlos-acutis-em-amigurumi": "/products/santo-carlos-acutis-em-amigurumi.jpg",
+  "nossa-senhora-aparecida-em-amigurumi": "/products/nossa-senhora-aparecida-em-amigurumi.jpg",
 };
 
 // Descrições específicas por produto — têm prioridade sobre o texto genérico
@@ -186,9 +194,7 @@ const descriptionsBySlug: Record<string, string> = {
   "boneca-de-pijama-em-amigurumi":
     "Boneca de pijama feita à mão em crochê, pronta para uma noite de sono tranquila. Disponível nas cores azul e rosa. Feita sob encomenda. (Preço estimado — a confirmar; foto ainda pendente.)",
   "gatinho-em-amigurumi":
-    "Gatinho amarelo feito à mão em crochê, simples e fofo, com patinhas brancas. Uma companhia charmosa para o dia a dia. Feito sob encomenda. (Preço estimado — a confirmar.)",
-  "gatinho-de-macacao-em-amigurumi":
-    "Gatinho feito à mão em crochê, vestindo um macacãozinho com babados — um toque a mais de fofura. Feito sob encomenda. (Preço estimado — a confirmar.)",
+    "Gatinho amarelo feito à mão em crochê, simples e fofo, com patinhas brancas — e já vem com um macacãozinho removível cheio de babados. Uma companhia charmosa para o dia a dia. Feito sob encomenda. (Preço estimado — a confirmar.)",
   "coelho-em-amigurumi":
     "Coelhinho feito à mão em crochê, sentadinho, com orelhas compridas em pé e patinhas rosadas. Uma peça fofa e simples para qualquer cantinho. Feito sob encomenda. (Preço estimado — a confirmar.)",
   "shrek-em-amigurumi":
@@ -344,17 +350,6 @@ const manualProducts: (RawProduct & { image: string; description?: string })[] =
     options: [],
     mlItemId: "CUSTOM-GATINHO",
     image: "/products/gatinho-em-amigurumi.jpg",
-    description: "",
-  },
-  {
-    slug: "gatinho-de-macacao-em-amigurumi",
-    title: "Gatinho De Macacão Em Amigurumi",
-    category: "Bichinhos e Bonecas",
-    priceFrom: 150,
-    priceTo: 150,
-    options: [],
-    mlItemId: "CUSTOM-GATINHO-MACACAO",
-    image: "/products/gatinho-de-macacao-em-amigurumi.jpg",
     description: "",
   },
   {
@@ -565,7 +560,6 @@ const semFotoAindaSlugs = new Set([
   "dinossauro-em-amigurumi",
   "emilia-em-amigurumi",
   "fofolete-em-amigurumi",
-  "nossa-senhora-aparecida-em-amigurumi",
   "nossa-senhora-de-fatima-em-amigurumi",
   "olaf-em-amigurumi-boneco-de-neve-frozen-26-cm-feito-a-mao",
   "panda-em-amigurumi",
