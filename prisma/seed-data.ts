@@ -37,6 +37,7 @@ const extraImagesBySlug: Record<string, string[]> = {
   ],
   "fantoche-girafa-em-amigurumi": ["/products/fantoche-girafa-em-amigurumi-2.jpg"],
   "presepio-em-amigurumi-4-pecas": [
+    "/products/presepio-em-amigurumi-4-pecas-original.png",
     "/products/presepio-em-amigurumi-4-pecas-vaquinha-detalhe.png",
   ],
   "shrek-em-amigurumi": [
@@ -76,12 +77,6 @@ const extraImagesBySlug: Record<string, string[]> = {
   ],
 };
 
-// A planilha do presépio de 4 peças já tinha o burrinho/ovelha/vaquinha como
-// variação — essa foto extra mostra o conjunto completo com a vaquinha.
-extraImagesBySlug["presepio-em-amigurumi-4-pecas"].push(
-  "/products/presepio-em-amigurumi-4-pecas-vaquinha-completo.jpg"
-);
-
 const descriptionsByCategory: Record<string, string> = {
   "Presépios":
     "Peça de presépio feita à mão em crochê (técnica amigurumi), com atenção aos detalhes. Feita sob encomenda.",
@@ -105,7 +100,7 @@ const descriptionsByCategory: Record<string, string> = {
 };
 
 const realImagesBySlug: Record<string, string> = {
-  "presepio-em-amigurumi-4-pecas": "/products/presepio-em-amigurumi-4-pecas.png",
+  "presepio-em-amigurumi-4-pecas": "/products/presepio-em-amigurumi-4-pecas-vaquinha-completo.jpg",
   "girafinha-em-amigurumi": "/products/girafinha-em-amigurumi.png",
   "girafa-da-linha-safari-em-amigurumi": "/products/girafa-da-linha-safari-em-amigurumi.png",
   "leao-em-amigurumi": "/products/leao-em-amigurumi.png",
@@ -113,6 +108,7 @@ const realImagesBySlug: Record<string, string> = {
   "sao-francisco-em-amigurumi": "/products/sao-francisco-em-amigurumi.jpg",
   "bichinhos-do-presepio-em-amigurumi-3-pecas":
     "/products/bichinhos-do-presepio-em-amigurumi-3-pecas.jpg",
+  "presepio-em-amigurumi-3-pecas": "/products/bichinhos-do-presepio-em-amigurumi-3-pecas.jpg",
   "santo-carlos-acutis-em-amigurumi": "/products/santo-carlos-acutis-em-amigurumi.jpg",
 };
 
