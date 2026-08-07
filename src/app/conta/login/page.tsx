@@ -65,12 +65,14 @@ export default function ContaLoginPage() {
           {loading ? "Entrando..." : "Entrar"}
         </button>
       </form>
-      <Link
-        href="/conta/esqueci-senha"
-        className="mt-3 inline-block text-sm text-[#7a4a2b] hover:underline"
-      >
-        Esqueci minha senha
-      </Link>
+      <div className="mt-3 flex flex-col gap-1">
+        <Link href="/conta/esqueci-senha" className="text-sm text-[#7a4a2b] hover:underline">
+          Esqueci minha senha
+        </Link>
+        <Link href="/conta/cadastro" className="text-sm text-[#7a4a2b] hover:underline">
+          Ainda não tem conta? Criar conta
+        </Link>
+      </div>
     </div>
   );
 }
