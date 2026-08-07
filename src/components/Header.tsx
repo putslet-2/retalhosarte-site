@@ -33,6 +33,9 @@ export function Header() {
           <Link href="/produtos" className="hover:text-[#7a4a2b]">
             Produtos
           </Link>
+          <Link href="/conta/pedidos" className="hidden hover:text-[#7a4a2b] sm:inline">
+            Minha conta
+          </Link>
           <Link
             href="/carrinho"
             className="relative flex items-center gap-1 rounded-full bg-[#7a4a2b] px-4 py-2 text-[#fdf8f2] hover:bg-[#653c22]"
