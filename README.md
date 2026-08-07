@@ -127,6 +127,84 @@ no log do servidor. Isso já é o suficiente para acompanhar vendas pelo Prisma
 Studio, mas se quiser ser avisada na hora (e-mail, WhatsApp), posso adicionar
 isso depois.
 
+## Frete e etiqueta de postagem (Correios via Melhor Envio)
+
+O cálculo de frete e a compra de etiqueta usam a [Melhor Envio](https://melhorenvio.com.br),
+que integra com os Correios sem exigir contrato empresarial — só uma conta
+grátis (funciona pra quem vende como pessoa física).
+
+### Configurar a conta
+
+1. Crie uma conta em [melhorenvio.com.br](https://melhorenvio.com.br) (ou em
+   [sandbox.melhorenvio.com.br](https://sandbox.melhorenvio.com.br) pra testar
+   sem gastar dinheiro de verdade).
+2. Cadastre o endereço de onde os pacotes saem (endereço de origem).
+3. Vá em "Gerar token" (dentro de Aplicativos/Integrações) e gere um token
+   pessoal — não precisa do fluxo OAuth completo, esse token já funciona
+   direto.
+4. Preencha em `.env.local`:
+   - `MELHOR_ENVIO_TOKEN`: o token gerado.
+   - `MELHOR_ENVIO_SANDBOX`: `true` enquanto usa a conta sandbox, `false`
+     quando trocar pro token de produção.
+   - `MELHOR_ENVIO_ORIGIN_CEP`: o CEP de origem cadastrado na conta.
+   - `MELHOR_ENVIO_ORIGIN_NAME`: o nome de quem envia (aparece na etiqueta).
+5. Pra comprar etiquetas de verdade (não só calcular frete), é preciso ter
+   saldo na carteira da Melhor Envio — dá pra adicionar saldo com Pix/cartão
+   direto no site deles.
+
+### Como funciona no site
+
+- No carrinho, a cliente digita o CEP; o endereço (rua/bairro/cidade/UF) é
+  preenchido automaticamente via [ViaCEP](https://viacep.com.br), e o frete
+  (PAC/SEDEX) é calculado a partir do peso/dimensões de cada produto
+  (`Product.weightGrams/lengthCm/widthCm/heightCm` no banco — ajustável pelo
+  Prisma Studio pra peças fora do padrão, como presépios grandes).
+- O frete escolhido é somado ao total e cobrado junto no Mercado Pago como um
+  item extra ("Frete (PAC)" etc). O preço do frete é sempre recalculado no
+  servidor no momento da compra (nunca confiado do navegador), do mesmo jeito
+  que já acontece com o preço dos produtos.
+- Depois que um pedido é marcado como pago (`status = "approved"`, via
+  webhook do Mercado Pago), ele aparece em **`/admin/pedidos`** com um botão
+  "Gerar etiqueta". Isso compra o frete de verdade (gasta saldo da carteira
+  Melhor Envio), gera a etiqueta pra imprimir e o código de rastreio, que
+  ficam salvos no pedido.
+- `/admin/pedidos` é protegido por senha (`ADMIN_PASSWORD` em `.env.local`) —
+  acesse em `/admin/login`.
+
+## Contas — área interna e login do cliente
+
+Tem dois logins separados no site:
+
+### Área interna (você/sua sogra)
+
+- `/admin/login`, protegida por uma senha única em `ADMIN_PASSWORD` (`.env.local`).
+- Dá acesso a `/admin/pedidos`, com todos os pedidos e o botão de gerar etiqueta.
+- Não compartilhe essa senha/link publicamente.
+
+### Conta do cliente
+
+- No checkout, além de nome/e-mail/telefone, a cliente cria uma senha. Essa
+  senha vale pra sempre naquele e-mail — na próxima compra ela usa a mesma.
+- Com essa conta, ela consegue ver o histórico de pedidos e o código de
+  rastreio em `/conta/pedidos` (login em `/conta/login`).
+- "Esqueci minha senha" (`/conta/esqueci-senha`) manda um link por e-mail via
+  Resend — veja a configuração abaixo.
+- As senhas são guardadas com hash (scrypt), nunca em texto puro.
+
+### Configurando o envio de e-mail (Resend)
+
+Usado só pra recuperação de senha dos clientes.
+
+1. Crie uma conta grátis em [resend.com](https://resend.com) (o plano free
+   cobre bem o volume de uma loja pequena).
+2. Em **API Keys**, crie uma chave e cole em `RESEND_API_KEY` no `.env.local`.
+3. Por padrão, os e-mails saem de `onboarding@resend.dev` (domínio de teste da
+   própria Resend — funciona, mas tem mais chance de cair em spam). Pra usar
+   um remetente `@retalhosarte.com.br`, verifique o domínio em
+   [resend.com/domains](https://resend.com/domains) (adiciona uns registros de
+   DNS — como o domínio já está na Vercel, isso é rápido) e atualize
+   `RESEND_FROM_EMAIL`.
+
 ## Publicando o site e configurando o domínio (retalhosarte.com.br)
 
 O jeito mais simples de publicar um site Next.js é o [Vercel](https://vercel.com)

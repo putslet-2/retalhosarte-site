@@ -59,6 +59,10 @@ export type ResolvedCartItem = {
   price: number;
   mlItemId: string;
   productId: string;
+  weightGrams: number;
+  lengthCm: number;
+  widthCm: number;
+  heightCm: number;
 };
 
 /** Resolves a cart item key ("slug" or "slug:mlItemId") against the catalog, so
@@ -67,6 +71,13 @@ export async function resolveCartKey(key: string): Promise<ResolvedCartItem | un
   const [slug, mlItemId] = key.split(":");
   const product = await getProductBySlug(slug);
   if (!product) return undefined;
+
+  const dimensions = {
+    weightGrams: product.weightGrams,
+    lengthCm: product.lengthCm,
+    widthCm: product.widthCm,
+    heightCm: product.heightCm,
+  };
 
   if (mlItemId) {
     const option = product.options.find((o) => o.mlItemId === mlItemId);
@@ -77,6 +88,7 @@ export async function resolveCartKey(key: string): Promise<ResolvedCartItem | un
       price: option.price,
       mlItemId: option.mlItemId,
       productId: product.id,
+      ...dimensions,
     };
   }
 
@@ -85,5 +97,6 @@ export async function resolveCartKey(key: string): Promise<ResolvedCartItem | un
     price: product.priceFrom,
     mlItemId: product.mlItemId,
     productId: product.id,
+    ...dimensions,
   };
 }

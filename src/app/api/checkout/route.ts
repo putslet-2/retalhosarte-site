@@ -4,12 +4,27 @@ import { getMercadoPagoClient, getSiteUrl } from "@/lib/mercadopago";
 import { resolveCartKey } from "@/data/products";
 import { validateCoupon, incrementCouponUsage } from "@/lib/coupons";
 import { prisma } from "@/lib/db";
+import { calculateShipping, type ShippingPackage } from "@/lib/melhorenvio";
+import { hashPassword, verifyPassword } from "@/lib/password";
+import { CUSTOMER_SESSION_COOKIE, createCustomerSession } from "@/lib/customer-auth";
 
 type CheckoutRequestItem = { key: string; quantity: number };
+type CheckoutShipping = {
+  cep: string;
+  street: string;
+  number: string;
+  complement?: string;
+  neighborhood: string;
+  city: string;
+  state: string;
+  service: string;
+  serviceId: number;
+};
 type CheckoutRequest = {
   items: CheckoutRequestItem[];
-  buyer: { name: string; email: string; phone: string };
+  buyer: { name: string; email: string; phone: string; password: string };
   couponCode?: string;
+  shipping: CheckoutShipping;
 };
 
 export async function POST(request: Request) {
@@ -20,13 +35,43 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Corpo da requisição inválido." }, { status: 400 });
   }
 
-  const { items, buyer, couponCode } = body;
+  const { items, buyer, couponCode, shipping } = body;
 
   if (!Array.isArray(items) || items.length === 0) {
     return NextResponse.json({ error: "Carrinho vazio." }, { status: 400 });
   }
-  if (!buyer?.name || !buyer?.email || !buyer?.phone) {
+  if (!buyer?.name || !buyer?.email || !buyer?.phone || !buyer?.password) {
     return NextResponse.json({ error: "Dados do comprador incompletos." }, { status: 400 });
+  }
+  if (buyer.password.length < 6) {
+    return NextResponse.json(
+      { error: "A senha precisa ter pelo menos 6 caracteres." },
+      { status: 400 }
+    );
+  }
+
+  const email = buyer.email.trim().toLowerCase();
+  const existingCustomer = await prisma.customer.findUnique({ where: { email } });
+  if (existingCustomer?.passwordHash && !verifyPassword(buyer.password, existingCustomer.passwordHash)) {
+    return NextResponse.json(
+      {
+        error:
+          'Esse e-mail já tem uma conta. Senha incorreta — se esqueceu, use "Esqueci minha senha" em /conta/login.',
+      },
+      { status: 401 }
+    );
+  }
+  if (
+    !shipping?.cep ||
+    !shipping.street ||
+    !shipping.number ||
+    !shipping.neighborhood ||
+    !shipping.city ||
+    !shipping.state ||
+    !shipping.service ||
+    !Number.isFinite(shipping.serviceId)
+  ) {
+    return NextResponse.json({ error: "Endereço de entrega/frete incompleto." }, { status: 400 });
   }
 
   const resolvedItems = [];
@@ -46,6 +91,32 @@ export async function POST(request: Request) {
 
   const subtotal = resolvedItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
 
+  // O frete nunca é confiado do cliente — recalcula a partir do CEP e dos
+  // itens reais, igual já é feito com o preço de cada produto.
+  const packages: ShippingPackage[] = resolvedItems.map((i) => ({
+    weightGrams: i.weightGrams,
+    lengthCm: i.lengthCm,
+    widthCm: i.widthCm,
+    heightCm: i.heightCm,
+    quantity: i.quantity,
+    insuranceValue: i.price,
+  }));
+  let shippingCost: number;
+  try {
+    const quotes = await calculateShipping(shipping.cep, packages);
+    const match = quotes.find((q) => q.serviceId === shipping.serviceId);
+    if (!match) {
+      return NextResponse.json(
+        { error: "Opção de frete não disponível mais para esse CEP. Recalcule o frete." },
+        { status: 400 }
+      );
+    }
+    shippingCost = match.price;
+  } catch (error) {
+    console.error("Erro ao recalcular frete no checkout:", error);
+    return NextResponse.json({ error: "Não foi possível confirmar o frete." }, { status: 500 });
+  }
+
   let discountAmount = 0;
   let validCouponCode: string | null = null;
   if (couponCode) {
@@ -57,13 +128,22 @@ export async function POST(request: Request) {
     validCouponCode = result.code;
   }
 
-  const totalAmount = Math.max(subtotal - discountAmount, 0);
+  const totalAmount = Math.max(subtotal - discountAmount, 0) + shippingCost;
   const discountRatio = subtotal > 0 ? discountAmount / subtotal : 0;
 
   const customer = await prisma.customer.upsert({
-    where: { email: buyer.email },
-    update: { name: buyer.name, phone: buyer.phone },
-    create: { name: buyer.name, email: buyer.email, phone: buyer.phone },
+    where: { email },
+    update: {
+      name: buyer.name,
+      phone: buyer.phone,
+      passwordHash: existingCustomer?.passwordHash ?? hashPassword(buyer.password),
+    },
+    create: {
+      name: buyer.name,
+      email,
+      phone: buyer.phone,
+      passwordHash: hashPassword(buyer.password),
+    },
   });
 
   const order = await prisma.order.create({
@@ -73,6 +153,15 @@ export async function POST(request: Request) {
       couponCode: validCouponCode,
       discountAmount,
       status: "pending",
+      shippingCep: shipping.cep.replace(/\D/g, ""),
+      shippingStreet: shipping.street,
+      shippingNumber: shipping.number,
+      shippingComplement: shipping.complement || null,
+      shippingNeighborhood: shipping.neighborhood,
+      shippingCity: shipping.city,
+      shippingState: shipping.state,
+      shippingService: shipping.service,
+      shippingCost,
       items: {
         create: resolvedItems.map((i) => ({
           productId: i.productId,
@@ -102,14 +191,27 @@ export async function POST(request: Request) {
     const preference = new Preference(client);
     const response = await preference.create({
       body: {
-        items: resolvedItems.map((i) => ({
-          id: i.mlItemId,
-          title: i.optionLabel ? `${i.title} (${i.optionLabel})` : i.title,
-          quantity: i.quantity,
-          unit_price: Math.round(i.price * (1 - discountRatio) * 100) / 100,
-          currency_id: "BRL",
-        })),
-        payer: { name: buyer.name, email: buyer.email },
+        items: [
+          ...resolvedItems.map((i) => ({
+            id: i.mlItemId,
+            title: i.optionLabel ? `${i.title} (${i.optionLabel})` : i.title,
+            quantity: i.quantity,
+            unit_price: Math.round(i.price * (1 - discountRatio) * 100) / 100,
+            currency_id: "BRL",
+          })),
+          ...(shippingCost > 0
+            ? [
+                {
+                  id: "frete",
+                  title: `Frete (${shipping.service})`,
+                  quantity: 1,
+                  unit_price: Math.round(shippingCost * 100) / 100,
+                  currency_id: "BRL" as const,
+                },
+              ]
+            : []),
+        ],
+        payer: { name: buyer.name, email },
         external_reference: order.id,
         back_urls: {
           success: `${siteUrl}/checkout/sucesso`,
@@ -130,7 +232,16 @@ export async function POST(request: Request) {
     const isTestCredential = accessToken?.startsWith("TEST-");
     const initPoint = isTestCredential ? response.sandbox_init_point : response.init_point;
 
-    return NextResponse.json({ initPoint });
+    const sessionToken = await createCustomerSession(customer.id);
+    const jsonResponse = NextResponse.json({ initPoint });
+    jsonResponse.cookies.set(CUSTOMER_SESSION_COOKIE, sessionToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 30,
+    });
+    return jsonResponse;
   } catch (error) {
     console.error("Erro ao criar preferência no Mercado Pago:", error);
     await prisma.order.update({ where: { id: order.id }, data: { status: "cancelled" } });

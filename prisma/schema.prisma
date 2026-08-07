@@ -23,6 +23,14 @@ model Product {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  // Peso/dimensões usados pro cálculo de frete (Melhor Envio/Correios).
+  // Valor padrão pensado pra um amigurumi médio — ajuste no Prisma Studio
+  // pra peças bem maiores (ex: presépios grandes) ou menores (chaveiros).
+  weightGrams Int @default(300)
+  lengthCm    Int @default(20)
+  widthCm     Int @default(15)
+  heightCm    Int @default(15)
+
   options    ProductOption[]
   orderItems OrderItem[]
   images     ProductImage[]
@@ -49,13 +57,37 @@ model ProductOption {
 }
 
 model Customer {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String
+  passwordHash String?
+  createdAt    DateTime @default(now())
+
+  orders        Order[]
+  sessions      CustomerSession[]
+  resetTokens   PasswordResetToken[]
+}
+
+model CustomerSession {
   id        String   @id @default(cuid())
-  name      String
-  email     String   @unique
-  phone     String
+  tokenHash String   @unique
+  expiresAt DateTime
   createdAt DateTime @default(now())
 
-  orders Order[]
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  customerId String
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  customerId String
 }
 
 model Order {
@@ -68,6 +100,24 @@ model Order {
   mpPaymentId    String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+
+  // Endereço de entrega
+  shippingCep          String?
+  shippingStreet       String?
+  shippingNumber       String?
+  shippingComplement   String?
+  shippingNeighborhood String?
+  shippingCity         String?
+  shippingState        String?
+
+  // Frete calculado no checkout (Melhor Envio)
+  shippingService String? // ex: "PAC", "SEDEX"
+  shippingCost    Float   @default(0)
+
+  // Preenchidos depois, quando a etiqueta é comprada na área interna
+  melhorEnvioOrderId String?
+  trackingCode       String?
+  labelUrl           String?
 
   customer   Customer @relation(fields: [customerId], references: [id])
   customerId String

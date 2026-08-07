@@ -7,10 +7,30 @@ import { useCart } from "@/lib/cart-context";
 import { formatPrice } from "@/data/product-types";
 
 type AppliedCoupon = { code: string; discountAmount: number };
+type ShippingQuote = { service: string; serviceId: number; price: number; deliveryDays: number | null };
+type Address = {
+  cep: string;
+  street: string;
+  number: string;
+  complement: string;
+  neighborhood: string;
+  city: string;
+  state: string;
+};
+
+const emptyAddress: Address = {
+  cep: "",
+  street: "",
+  number: "",
+  complement: "",
+  neighborhood: "",
+  city: "",
+  state: "",
+};
 
 export function CartView() {
   const { items, removeItem, updateQuantity, totalPrice } = useCart();
-  const [buyer, setBuyer] = useState({ name: "", email: "", phone: "" });
+  const [buyer, setBuyer] = useState({ name: "", email: "", phone: "", password: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -19,8 +39,71 @@ export function CartView() {
   const [couponError, setCouponError] = useState<string | null>(null);
   const [couponLoading, setCouponLoading] = useState(false);
 
+  const [address, setAddress] = useState<Address>(emptyAddress);
+  const [cepLoading, setCepLoading] = useState(false);
+  const [shippingQuotes, setShippingQuotes] = useState<ShippingQuote[] | null>(null);
+  const [selectedShipping, setSelectedShipping] = useState<ShippingQuote | null>(null);
+  const [shippingLoading, setShippingLoading] = useState(false);
+  const [shippingError, setShippingError] = useState<string | null>(null);
+
   const discount = appliedCoupon?.discountAmount ?? 0;
-  const finalTotal = Math.max(totalPrice - discount, 0);
+  const shippingCost = selectedShipping?.price ?? 0;
+  const finalTotal = Math.max(totalPrice - discount, 0) + shippingCost;
+
+  async function handleCepBlur() {
+    const cleanCep = address.cep.replace(/\D/g, "");
+    setShippingQuotes(null);
+    setSelectedShipping(null);
+    setShippingError(null);
+    if (cleanCep.length !== 8) return;
+
+    setCepLoading(true);
+    try {
+      const res = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`);
+      const data = await res.json();
+      if (!data.erro) {
+        setAddress((prev) => ({
+          ...prev,
+          street: data.logradouro || prev.street,
+          neighborhood: data.bairro || prev.neighborhood,
+          city: data.localidade || prev.city,
+          state: data.uf || prev.state,
+        }));
+      }
+    } catch {
+      // ViaCEP fora do ar não impede o preenchimento manual do endereço
+    } finally {
+      setCepLoading(false);
+    }
+
+    await handleCalculateShipping(cleanCep);
+  }
+
+  async function handleCalculateShipping(cleanCep: string) {
+    setShippingLoading(true);
+    setShippingError(null);
+    try {
+      const res = await fetch("/api/shipping/calculate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          cep: cleanCep,
+          items: items.map((i) => ({ key: i.key, quantity: i.quantity })),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setShippingError(data.error || "Não foi possível calcular o frete.");
+        return;
+      }
+      setShippingQuotes(data.quotes);
+      setSelectedShipping(data.quotes[0] ?? null);
+    } catch {
+      setShippingError("Não foi possível calcular o frete agora.");
+    } finally {
+      setShippingLoading(false);
+    }
+  }
 
   async function handleApplyCoupon() {
     setCouponError(null);
@@ -54,8 +137,20 @@ export function CartView() {
 
   async function handleCheckout() {
     setError(null);
-    if (!buyer.name || !buyer.email || !buyer.phone) {
-      setError("Preencha nome, e-mail e telefone para continuar.");
+    if (!buyer.name || !buyer.email || !buyer.phone || !buyer.password) {
+      setError("Preencha nome, e-mail, telefone e senha para continuar.");
+      return;
+    }
+    if (buyer.password.length < 6) {
+      setError("A senha precisa ter pelo menos 6 caracteres.");
+      return;
+    }
+    if (!address.cep || !address.street || !address.number || !address.city || !address.state) {
+      setError("Preencha o endereço de entrega completo.");
+      return;
+    }
+    if (!selectedShipping) {
+      setError("Calcule e escolha uma opção de frete para continuar.");
       return;
     }
     setLoading(true);
@@ -67,6 +162,11 @@ export function CartView() {
           items: items.map((i) => ({ key: i.key, quantity: i.quantity })),
           buyer,
           couponCode: appliedCoupon?.code,
+          shipping: {
+            ...address,
+            service: selectedShipping.service,
+            serviceId: selectedShipping.serviceId,
+          },
         }),
       });
       if (!res.ok) {
@@ -165,6 +265,92 @@ export function CartView() {
           {couponError && <p className="mt-1 text-xs text-red-700">{couponError}</p>}
         </div>
 
+        <div className="mt-4 border-t border-[#e8d9c8] pt-4">
+          <label className="text-sm font-medium text-[#5c4630]">Endereço de entrega</label>
+          <div className="mt-1 flex flex-col gap-2">
+            <div className="flex gap-2">
+              <input
+                placeholder="CEP"
+                value={address.cep}
+                onChange={(e) => setAddress({ ...address, cep: e.target.value })}
+                onBlur={handleCepBlur}
+                className="w-32 rounded-lg border border-[#e8d9c8] px-3 py-2 text-sm"
+              />
+              {cepLoading && <span className="self-center text-xs text-[#a08769]">buscando...</span>}
+            </div>
+            <input
+              placeholder="Rua"
+              value={address.street}
+              onChange={(e) => setAddress({ ...address, street: e.target.value })}
+              className="rounded-lg border border-[#e8d9c8] px-3 py-2 text-sm"
+            />
+            <div className="flex gap-2">
+              <input
+                placeholder="Número"
+                value={address.number}
+                onChange={(e) => setAddress({ ...address, number: e.target.value })}
+                className="w-24 rounded-lg border border-[#e8d9c8] px-3 py-2 text-sm"
+              />
+              <input
+                placeholder="Complemento"
+                value={address.complement}
+                onChange={(e) => setAddress({ ...address, complement: e.target.value })}
+                className="min-w-0 flex-1 rounded-lg border border-[#e8d9c8] px-3 py-2 text-sm"
+              />
+            </div>
+            <input
+              placeholder="Bairro"
+              value={address.neighborhood}
+              onChange={(e) => setAddress({ ...address, neighborhood: e.target.value })}
+              className="rounded-lg border border-[#e8d9c8] px-3 py-2 text-sm"
+            />
+            <div className="flex gap-2">
+              <input
+                placeholder="Cidade"
+                value={address.city}
+                onChange={(e) => setAddress({ ...address, city: e.target.value })}
+                className="min-w-0 flex-1 rounded-lg border border-[#e8d9c8] px-3 py-2 text-sm"
+              />
+              <input
+                placeholder="UF"
+                maxLength={2}
+                value={address.state}
+                onChange={(e) => setAddress({ ...address, state: e.target.value.toUpperCase() })}
+                className="w-16 rounded-lg border border-[#e8d9c8] px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          {shippingLoading && (
+            <p className="mt-2 text-xs text-[#a08769]">Calculando frete...</p>
+          )}
+          {shippingError && <p className="mt-2 text-xs text-red-700">{shippingError}</p>}
+          {shippingQuotes && shippingQuotes.length > 0 && (
+            <div className="mt-2 flex flex-col gap-1">
+              {shippingQuotes.map((q) => (
+                <label
+                  key={q.serviceId}
+                  className="flex items-center justify-between rounded-lg border border-[#e8d9c8] px-3 py-2 text-sm has-[:checked]:border-[#7a4a2b] has-[:checked]:bg-[#f3e6d8]"
+                >
+                  <span className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="shipping"
+                      checked={selectedShipping?.serviceId === q.serviceId}
+                      onChange={() => setSelectedShipping(q)}
+                    />
+                    {q.service}
+                    {q.deliveryDays && (
+                      <span className="text-xs text-[#a08769]">~{q.deliveryDays} dias úteis</span>
+                    )}
+                  </span>
+                  <span className="font-medium text-[#5c4630]">{formatPrice(q.price)}</span>
+                </label>
+              ))}
+            </div>
+          )}
+        </div>
+
         <div className="mt-4 flex flex-col gap-1 border-t border-[#e8d9c8] pt-4">
           <div className="flex justify-between text-sm text-[#7a6249]">
             <span>Subtotal</span>
@@ -174,6 +360,12 @@ export function CartView() {
             <div className="flex justify-between text-sm text-[#7a4a2b]">
               <span>Desconto ({appliedCoupon.code})</span>
               <span>-{formatPrice(discount)}</span>
+            </div>
+          )}
+          {selectedShipping && (
+            <div className="flex justify-between text-sm text-[#7a6249]">
+              <span>Frete ({selectedShipping.service})</span>
+              <span>{formatPrice(shippingCost)}</span>
             </div>
           )}
           <div className="flex justify-between text-lg font-semibold text-[#5c4630]">
@@ -202,6 +394,22 @@ export function CartView() {
             onChange={(e) => setBuyer({ ...buyer, phone: e.target.value })}
             className="rounded-lg border border-[#e8d9c8] px-3 py-2 text-sm"
           />
+          <div>
+            <input
+              placeholder="Crie uma senha"
+              type="password"
+              value={buyer.password}
+              onChange={(e) => setBuyer({ ...buyer, password: e.target.value })}
+              className="w-full rounded-lg border border-[#e8d9c8] px-3 py-2 text-sm"
+            />
+            <p className="mt-1 text-xs text-[#a08769]">
+              Com essa senha você acompanha seus pedidos depois em{" "}
+              <Link href="/conta/login" className="underline">
+                Minha conta
+              </Link>
+              . Se já comprou antes, use a mesma senha de novo.
+            </p>
+          </div>
         </div>
 
         {error && <p className="mt-3 text-sm text-red-700">{error}</p>}

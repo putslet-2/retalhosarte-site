@@ -18,6 +18,10 @@ export type Product = {
   /** Fotos extras além da capa (`image`), em ordem de exibição. */
   images: string[];
   description: string;
+  weightGrams: number;
+  lengthCm: number;
+  widthCm: number;
+  heightCm: number;
 };
 
 export function formatPrice(value: number): string {
