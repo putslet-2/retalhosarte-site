@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { formatPrice } from "@/data/product-types";
 import { GenerateLabelButton } from "@/components/admin/GenerateLabelButton";
+import { AdminNav } from "@/components/admin/AdminNav";
 
 // Lista pedidos ao vivo — nunca deve ser pré-renderizada estaticamente no build.
 export const dynamic = "force-dynamic";
@@ -21,6 +22,7 @@ export default async function AdminOrdersPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+      <AdminNav />
       <h1 className="font-serif text-xl font-semibold text-[#5c4630]">Pedidos</h1>
 
       <ul className="mt-6 flex flex-col gap-4">

@@ -34,16 +34,32 @@ O schema fica em [`prisma/schema.prisma`](prisma/schema.prisma).
 
 ### Editando produtos sem mexer no código
 
-Rode:
+A forma pensada pra quem não programa é a área **`/admin/produtos`** do
+próprio site (protegida pela mesma senha de `/admin/pedidos` — veja
+`ADMIN_PASSWORD`). Lá dá pra:
+
+- Ver todos os produtos cadastrados
+- Criar um produto novo (nome, categoria, descrição, preço, foto de capa,
+  fotos extras — tudo direto do celular ou computador, tirando ou escolhendo
+  as fotos na hora)
+- Editar um produto existente (trocar fotos, preço, descrição...)
+- Excluir um produto (só é bloqueado se ele já tiver pedidos associados, pra
+  não perder o histórico de vendas)
+
+As fotos são enviadas pro [Vercel Blob](https://vercel.com/docs/vercel-blob)
+(armazenamento de arquivos da própria Vercel, já conectado ao projeto — não
+precisa configurar nada a mais).
+
+Pra mexer em coisas mais avançadas que essa área não cobre (ex: variações de
+preço por tamanho, cupons, editar um pedido), ainda dá pra usar o **Prisma
+Studio**:
 
 ```bash
 npm run db:studio
 ```
 
-Isso abre o **Prisma Studio** (`http://localhost:5555`), uma interface visual
-onde dá pra ver, adicionar, editar ou remover produtos, clientes e pedidos
-direto no navegador — sem precisar programar. É o jeito mais fácil de manter
-o catálogo em dia depois que o site estiver publicado.
+Isso abre uma interface visual (`http://localhost:5555`) com acesso direto ao
+banco de dados — mais poderosa, mas exige mais familiaridade técnica.
 
 ### De onde vieram os produtos
 
