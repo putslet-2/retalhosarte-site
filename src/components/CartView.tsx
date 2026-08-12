@@ -206,13 +206,7 @@ export function CartView() {
 
   return (
     <div className="mt-8">
-      <div className="rounded-xl bg-[#7a4a2b] px-4 py-3 text-center text-sm font-medium text-[#fdf8f2]">
-        🎉 Promoção de inauguração: cupom <strong>INAUGURACAO10</strong> dá 10% de
-        desconto em compras acima de {formatPrice(250)} — e frete grátis em compras
-        acima de {formatPrice(FREE_SHIPPING_THRESHOLD)}!
-      </div>
-
-      <div className="mt-6 grid gap-8 sm:grid-cols-3">
+      <div className="grid gap-8 sm:grid-cols-3">
       <div className="sm:col-span-2">
         <ul className="flex flex-col gap-4">
           {items.map((item) => (
