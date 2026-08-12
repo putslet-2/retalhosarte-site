@@ -132,15 +132,16 @@ model Order {
 }
 
 model Coupon {
-  id        String    @id @default(cuid())
-  code      String    @unique
-  type      String // "percent" | "fixed"
-  value     Float // 10 = 10% (percent) ou R$10 (fixed)
-  active    Boolean   @default(true)
-  maxUses   Int? // vazio = sem limite
-  usedCount Int       @default(0)
-  expiresAt DateTime?
-  createdAt DateTime  @default(now())
+  id           String    @id @default(cuid())
+  code         String    @unique
+  type         String // "percent" | "fixed"
+  value        Float // 10 = 10% (percent) ou R$10 (fixed)
+  minOrderValue Float? // valor mínimo do subtotal pra poder usar o cupom
+  active       Boolean   @default(true)
+  maxUses      Int? // vazio = sem limite
+  usedCount    Int       @default(0)
+  expiresAt    DateTime?
+  createdAt    DateTime  @default(now())
 }
 
 model OrderItem {

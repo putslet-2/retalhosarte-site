@@ -21,6 +21,12 @@ export async function validateCoupon(rawCode: string, subtotal: number): Promise
   if (coupon.maxUses !== null && coupon.usedCount >= coupon.maxUses) {
     return { valid: false, error: "Esse cupom já atingiu o limite de usos." };
   }
+  if (coupon.minOrderValue !== null && subtotal < coupon.minOrderValue) {
+    return {
+      valid: false,
+      error: `Esse cupom vale só a partir de ${coupon.minOrderValue.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} em produtos.`,
+    };
+  }
 
   const rawDiscount =
     coupon.type === "percent" ? (subtotal * coupon.value) / 100 : coupon.value;

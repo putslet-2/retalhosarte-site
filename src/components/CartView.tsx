@@ -12,6 +12,9 @@ import { formatPrice } from "@/data/product-types";
 const PRODUCTION_DAYS = 5;
 const EXTRA_DAYS_FOR_MULTIPLE_ITEMS = 3;
 
+// Promoção de inauguração
+const FREE_SHIPPING_THRESHOLD = 350;
+
 type AppliedCoupon = { code: string; discountAmount: number };
 type ShippingQuote = { service: string; serviceId: number; price: number; deliveryDays: number | null };
 type Address = {
@@ -54,8 +57,10 @@ export function CartView() {
   const [shippingError, setShippingError] = useState<string | null>(null);
 
   const discount = appliedCoupon?.discountAmount ?? 0;
-  const shippingCost = selectedShipping?.price ?? 0;
-  const finalTotal = Math.max(totalPrice - discount, 0) + shippingCost;
+  const productTotal = Math.max(totalPrice - discount, 0);
+  const freeShipping = productTotal >= FREE_SHIPPING_THRESHOLD;
+  const shippingCost = freeShipping ? 0 : (selectedShipping?.price ?? 0);
+  const finalTotal = productTotal + shippingCost;
 
   async function handleCepBlur() {
     const cleanCep = address.cep.replace(/\D/g, "");
@@ -200,7 +205,14 @@ export function CartView() {
   }
 
   return (
-    <div className="mt-8 grid gap-8 sm:grid-cols-3">
+    <div className="mt-8">
+      <div className="rounded-xl bg-[#7a4a2b] px-4 py-3 text-center text-sm font-medium text-[#fdf8f2]">
+        🎉 Promoção de inauguração: cupom <strong>INAUGURACAO10</strong> dá 10% de
+        desconto em compras acima de {formatPrice(250)} — e frete grátis em compras
+        acima de {formatPrice(FREE_SHIPPING_THRESHOLD)}!
+      </div>
+
+      <div className="mt-6 grid gap-8 sm:grid-cols-3">
       <div className="sm:col-span-2">
         <ul className="flex flex-col gap-4">
           {items.map((item) => (
@@ -353,7 +365,9 @@ export function CartView() {
                       </span>
                     )}
                   </span>
-                  <span className="font-medium text-[#5c4630]">{formatPrice(q.price)}</span>
+                  <span className="font-medium text-[#5c4630]">
+                    {freeShipping ? "Grátis" : formatPrice(q.price)}
+                  </span>
                 </label>
               ))}
               <p className="mt-1 text-xs text-[#a08769]">
@@ -361,6 +375,16 @@ export function CartView() {
                 encomenda{totalItems >= 2 ? ", com mais tempo por ser mais de uma peça" : ""}) +
                 o tempo de transporte dos Correios.
               </p>
+              {freeShipping ? (
+                <p className="mt-1 text-sm font-medium text-[#7a4a2b]">
+                  🎉 Você ganhou frete grátis nessa compra!
+                </p>
+              ) : (
+                <p className="mt-1 text-xs text-[#a08769]">
+                  Faltam {formatPrice(FREE_SHIPPING_THRESHOLD - productTotal)} em produtos
+                  pro frete sair grátis.
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -379,7 +403,9 @@ export function CartView() {
           {selectedShipping && (
             <div className="flex justify-between text-sm text-[#7a6249]">
               <span>Frete ({selectedShipping.service})</span>
-              <span>{formatPrice(shippingCost)}</span>
+              <span className={freeShipping ? "font-medium text-[#7a4a2b]" : ""}>
+                {freeShipping ? "Grátis" : formatPrice(shippingCost)}
+              </span>
             </div>
           )}
           <div className="flex justify-between text-lg font-semibold text-[#5c4630]">
@@ -438,6 +464,7 @@ export function CartView() {
         <p className="mt-2 text-center text-xs text-[#a08769]">
           Pagamento processado com segurança pelo Mercado Pago.
         </p>
+      </div>
       </div>
     </div>
   );

@@ -8,6 +8,10 @@ import { calculateShipping, type ShippingPackage } from "@/lib/melhorenvio";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { CUSTOMER_SESSION_COOKIE, createCustomerSession } from "@/lib/customer-auth";
 
+// Promoção de inauguração: frete grátis a partir desse valor em produtos
+// (depois do desconto de cupom, se tiver).
+const FREE_SHIPPING_THRESHOLD = 350;
+
 type CheckoutRequestItem = { key: string; quantity: number };
 type CheckoutShipping = {
   cep: string;
@@ -128,7 +132,12 @@ export async function POST(request: Request) {
     validCouponCode = result.code;
   }
 
-  const totalAmount = Math.max(subtotal - discountAmount, 0) + shippingCost;
+  const productTotal = Math.max(subtotal - discountAmount, 0);
+  if (productTotal >= FREE_SHIPPING_THRESHOLD) {
+    shippingCost = 0;
+  }
+
+  const totalAmount = productTotal + shippingCost;
   const discountRatio = subtotal > 0 ? discountAmount / subtotal : 0;
 
   const customer = await prisma.customer.upsert({
