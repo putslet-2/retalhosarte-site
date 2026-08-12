@@ -8,7 +8,9 @@ import { formatPrice } from "@/data/product-types";
 
 // Peças são feitas sob encomenda — soma esse tempo de produção ao prazo de
 // transporte dos Correios pra não prometer um prazo total menor do que o real.
+// Comprando 2 ou mais peças, soma mais dias pra dar tempo de fazer tudo.
 const PRODUCTION_DAYS = 5;
+const EXTRA_DAYS_FOR_MULTIPLE_ITEMS = 3;
 
 type AppliedCoupon = { code: string; discountAmount: number };
 type ShippingQuote = { service: string; serviceId: number; price: number; deliveryDays: number | null };
@@ -33,7 +35,8 @@ const emptyAddress: Address = {
 };
 
 export function CartView() {
-  const { items, removeItem, updateQuantity, totalPrice } = useCart();
+  const { items, removeItem, updateQuantity, totalPrice, totalItems } = useCart();
+  const productionDays = PRODUCTION_DAYS + (totalItems >= 2 ? EXTRA_DAYS_FOR_MULTIPLE_ITEMS : 0);
   const [buyer, setBuyer] = useState({ name: "", email: "", phone: "", password: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -346,7 +349,7 @@ export function CartView() {
                     {q.service}
                     {q.deliveryDays && (
                       <span className="text-xs text-[#a08769]">
-                        prazo total ~{q.deliveryDays + PRODUCTION_DAYS} dias
+                        prazo total ~{q.deliveryDays + productionDays} dias
                       </span>
                     )}
                   </span>
@@ -354,8 +357,9 @@ export function CartView() {
                 </label>
               ))}
               <p className="mt-1 text-xs text-[#a08769]">
-                Prazo inclui ~{PRODUCTION_DAYS} dias de produção (peças são feitas sob
-                encomenda) + o tempo de transporte dos Correios.
+                Prazo inclui ~{productionDays} dias de produção (peças são feitas sob
+                encomenda{totalItems >= 2 ? ", com mais tempo por ser mais de uma peça" : ""}) +
+                o tempo de transporte dos Correios.
               </p>
             </div>
           )}
