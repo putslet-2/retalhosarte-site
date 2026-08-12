@@ -209,17 +209,16 @@ Tem dois logins separados no site:
 
 ### Configurando o envio de e-mail (Resend)
 
-Usado só pra recuperação de senha dos clientes.
+Usado pra recuperação de senha, confirmação de pedido e e-mails de promoção.
 
 1. Crie uma conta grátis em [resend.com](https://resend.com) (o plano free
    cobre bem o volume de uma loja pequena).
 2. Em **API Keys**, crie uma chave e cole em `RESEND_API_KEY` no `.env.local`.
-3. Por padrão, os e-mails saem de `onboarding@resend.dev` (domínio de teste da
-   própria Resend — funciona, mas tem mais chance de cair em spam). Pra usar
-   um remetente `@retalhosarte.com.br`, verifique o domínio em
-   [resend.com/domains](https://resend.com/domains) (adiciona uns registros de
-   DNS — como o domínio já está na Vercel, isso é rápido) e atualize
-   `RESEND_FROM_EMAIL`.
+3. O domínio `retalhosarte.com.br` já está verificado na Resend (os registros
+   de DNS necessários — DKIM e SPF — já foram adicionados na Vercel), então
+   `RESEND_FROM_EMAIL` já usa um remetente `@retalhosarte.com.br` direto. Se
+   precisar reconfigurar do zero algum dia, é em
+   [resend.com/domains](https://resend.com/domains).
 
 ## Publicando o site e configurando o domínio (retalhosarte.com.br)
 
