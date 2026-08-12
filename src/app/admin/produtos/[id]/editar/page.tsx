@@ -35,6 +35,7 @@ export default async function EditarProdutoPage({
           title: product.title,
           category: product.category,
           description: product.description,
+          costPrice: product.costPrice ?? 0,
           price: product.priceFrom,
           weightGrams: product.weightGrams,
           lengthCm: product.lengthCm,

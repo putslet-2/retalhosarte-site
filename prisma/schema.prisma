@@ -23,6 +23,10 @@ model Product {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  // Quanto custou pra fazer (materiais etc) — usado só pra calcular sugestão
+  // de preço de venda no admin. Opcional porque produtos antigos não têm isso.
+  costPrice Float?
+
   // Peso/dimensões usados pro cálculo de frete (Melhor Envio/Correios).
   // Valor padrão pensado pra um amigurumi médio — ajuste no Prisma Studio
   // pra peças bem maiores (ex: presépios grandes) ou menores (chaveiros).

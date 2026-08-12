@@ -8,6 +8,7 @@ type ProductFormValues = {
   title: string;
   category: string;
   description: string;
+  costPrice: number;
   price: number;
   weightGrams: number;
   lengthCm: number;
@@ -21,6 +22,7 @@ const defaultValues: ProductFormValues = {
   title: "",
   category: "",
   description: "",
+  costPrice: 0,
   price: 0,
   weightGrams: 300,
   lengthCm: 20,
@@ -29,6 +31,8 @@ const defaultValues: ProductFormValues = {
   image: "",
   images: [],
 };
+
+const MARGIN_PRESETS = [50, 100, 150, 200];
 
 async function uploadFile(file: File): Promise<string> {
   const formData = new FormData();
@@ -50,6 +54,7 @@ export function ProductForm({
 }) {
   const router = useRouter();
   const [values, setValues] = useState<ProductFormValues>({ ...defaultValues, ...initial });
+  const [marginPercent, setMarginPercent] = useState(100);
   const [coverUploading, setCoverUploading] = useState(false);
   const [galleryUploading, setGalleryUploading] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -164,17 +169,96 @@ export function ProductForm({
         />
       </div>
 
-      <div>
-        <label className="text-sm font-medium text-[#5c4630]">Preço (R$)</label>
+      <div className="rounded-xl border border-[#e8d9c8] bg-[#fdf8f2] p-4">
+        <label className="text-sm font-medium text-[#5c4630]">
+          Quanto custou pra fazer (material, etc.)
+        </label>
         <input
           type="number"
           min={0}
           step="0.01"
-          value={values.price || ""}
-          onChange={(e) => setValues({ ...values, price: Number(e.target.value) })}
-          placeholder="Ex: 89.90"
+          value={values.costPrice || ""}
+          onChange={(e) => setValues({ ...values, costPrice: Number(e.target.value) })}
+          placeholder="Ex: 35.00"
           className="mt-1 w-40 rounded-lg border border-[#e8d9c8] px-3 py-2 text-sm"
         />
+
+        {values.costPrice > 0 && (
+          <div className="mt-3">
+            <label className="text-sm font-medium text-[#5c4630]">
+              Quanto quer ganhar em cima do custo
+            </label>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              {MARGIN_PRESETS.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setMarginPercent(m)}
+                  className={`rounded-full border px-3 py-1 text-xs ${
+                    marginPercent === m
+                      ? "border-[#7a4a2b] bg-[#f3e6d8] text-[#7a4a2b]"
+                      : "border-[#e8d9c8] text-[#a08769]"
+                  }`}
+                >
+                  +{m}%
+                </button>
+              ))}
+              <input
+                type="number"
+                min={0}
+                value={marginPercent}
+                onChange={(e) => setMarginPercent(Number(e.target.value))}
+                className="w-20 rounded-lg border border-[#e8d9c8] px-2 py-1 text-sm"
+              />
+              <span className="text-sm text-[#a08769]">%</span>
+            </div>
+
+            <div className="mt-3 flex items-center gap-3 rounded-lg bg-[#f3e6d8] px-3 py-2">
+              <p className="text-sm text-[#5c4630]">
+                Preço sugerido:{" "}
+                <span className="font-semibold">
+                  {(values.costPrice * (1 + marginPercent / 100)).toLocaleString("pt-BR", {
+                    style: "currency",
+                    currency: "BRL",
+                  })}
+                </span>{" "}
+                <span className="text-xs text-[#a08769]">
+                  (lucro de{" "}
+                  {(values.costPrice * (marginPercent / 100)).toLocaleString("pt-BR", {
+                    style: "currency",
+                    currency: "BRL",
+                  })}
+                  )
+                </span>
+              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  setValues((v) => ({
+                    ...v,
+                    price: Math.round(v.costPrice * (1 + marginPercent / 100) * 100) / 100,
+                  }))
+                }
+                className="ml-auto shrink-0 rounded-full border border-[#7a4a2b] px-3 py-1 text-xs font-medium text-[#7a4a2b] hover:bg-white"
+              >
+                Usar esse preço
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-3">
+          <label className="text-sm font-medium text-[#5c4630]">Preço final pro cliente (R$)</label>
+          <input
+            type="number"
+            min={0}
+            step="0.01"
+            value={values.price || ""}
+            onChange={(e) => setValues({ ...values, price: Number(e.target.value) })}
+            placeholder="Ex: 89.90"
+            className="mt-1 w-40 rounded-lg border border-[#e8d9c8] px-3 py-2 text-sm"
+          />
+        </div>
       </div>
 
       <div>
