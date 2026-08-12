@@ -55,6 +55,14 @@ export function ProductForm({
   const router = useRouter();
   const [values, setValues] = useState<ProductFormValues>({ ...defaultValues, ...initial });
   const [marginPercent, setMarginPercent] = useState(100);
+
+  function applyMargin(costPrice: number, margin: number) {
+    setValues((v) => ({
+      ...v,
+      costPrice,
+      price: costPrice > 0 ? Math.round(costPrice * (1 + margin / 100) * 100) / 100 : v.price,
+    }));
+  }
   const [coverUploading, setCoverUploading] = useState(false);
   const [galleryUploading, setGalleryUploading] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -178,7 +186,7 @@ export function ProductForm({
           min={0}
           step="0.01"
           value={values.costPrice || ""}
-          onChange={(e) => setValues({ ...values, costPrice: Number(e.target.value) })}
+          onChange={(e) => applyMargin(Number(e.target.value), marginPercent)}
           placeholder="Ex: 35.00"
           className="mt-1 w-40 rounded-lg border border-[#e8d9c8] px-3 py-2 text-sm"
         />
@@ -193,7 +201,10 @@ export function ProductForm({
                 <button
                   key={m}
                   type="button"
-                  onClick={() => setMarginPercent(m)}
+                  onClick={() => {
+                    setMarginPercent(m);
+                    applyMargin(values.costPrice, m);
+                  }}
                   className={`rounded-full border px-3 py-1 text-xs ${
                     marginPercent === m
                       ? "border-[#7a4a2b] bg-[#f3e6d8] text-[#7a4a2b]"
@@ -207,43 +218,23 @@ export function ProductForm({
                 type="number"
                 min={0}
                 value={marginPercent}
-                onChange={(e) => setMarginPercent(Number(e.target.value))}
+                onChange={(e) => {
+                  const m = Number(e.target.value);
+                  setMarginPercent(m);
+                  applyMargin(values.costPrice, m);
+                }}
                 className="w-20 rounded-lg border border-[#e8d9c8] px-2 py-1 text-sm"
               />
               <span className="text-sm text-[#a08769]">%</span>
             </div>
-
-            <div className="mt-3 flex items-center gap-3 rounded-lg bg-[#f3e6d8] px-3 py-2">
-              <p className="text-sm text-[#5c4630]">
-                Preço sugerido:{" "}
-                <span className="font-semibold">
-                  {(values.costPrice * (1 + marginPercent / 100)).toLocaleString("pt-BR", {
-                    style: "currency",
-                    currency: "BRL",
-                  })}
-                </span>{" "}
-                <span className="text-xs text-[#a08769]">
-                  (lucro de{" "}
-                  {(values.costPrice * (marginPercent / 100)).toLocaleString("pt-BR", {
-                    style: "currency",
-                    currency: "BRL",
-                  })}
-                  )
-                </span>
-              </p>
-              <button
-                type="button"
-                onClick={() =>
-                  setValues((v) => ({
-                    ...v,
-                    price: Math.round(v.costPrice * (1 + marginPercent / 100) * 100) / 100,
-                  }))
-                }
-                className="ml-auto shrink-0 rounded-full border border-[#7a4a2b] px-3 py-1 text-xs font-medium text-[#7a4a2b] hover:bg-white"
-              >
-                Usar esse preço
-              </button>
-            </div>
+            <p className="mt-2 text-xs text-[#a08769]">
+              Lucro de{" "}
+              {(values.costPrice * (marginPercent / 100)).toLocaleString("pt-BR", {
+                style: "currency",
+                currency: "BRL",
+              })}{" "}
+              — o preço abaixo já foi atualizado, mas pode editar na mão se quiser outro valor.
+            </p>
           </div>
         )}
 
