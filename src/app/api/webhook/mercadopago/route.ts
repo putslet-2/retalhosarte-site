@@ -2,12 +2,13 @@ import { NextResponse } from "next/server";
 import { Payment } from "mercadopago";
 import { getMercadoPagoClient } from "@/lib/mercadopago";
 import { prisma } from "@/lib/db";
+import { sendOrderConfirmationEmail } from "@/lib/email";
 
 /**
  * Mercado Pago chama essa rota (IPN/webhook) quando o status de um pagamento muda.
- * Atualiza o pedido correspondente no banco (Order.status / Order.mpPaymentId).
- * Antes de operar de verdade, vale trocar/complementar isso com uma notificação
- * real (e-mail, WhatsApp) — veja o README para sugestões.
+ * Atualiza o pedido correspondente no banco (Order.status / Order.mpPaymentId) e,
+ * na primeira vez que o pedido vira "approved", manda um e-mail de confirmação
+ * pro cliente.
  */
 export async function POST(request: Request) {
   const url = new URL(request.url);
@@ -32,12 +33,45 @@ export async function POST(request: Request) {
 
     const orderId = payment.external_reference;
     if (orderId && payment.status) {
-      const order = await prisma.order.findUnique({ where: { id: orderId } });
+      const order = await prisma.order.findUnique({
+        where: { id: orderId },
+        include: { customer: true, items: true },
+      });
       if (order) {
+        const wasAlreadyApproved = order.status === "approved";
         await prisma.order.update({
           where: { id: orderId },
           data: { status: payment.status, mpPaymentId: String(payment.id) },
         });
+
+        if (payment.status === "approved" && !wasAlreadyApproved) {
+          try {
+            await sendOrderConfirmationEmail({
+              customerName: order.customer.name,
+              customerEmail: order.customer.email,
+              orderId: order.id,
+              items: order.items.map((i) => ({
+                title: i.title,
+                optionLabel: i.optionLabel,
+                price: i.price,
+                quantity: i.quantity,
+              })),
+              shippingCost: order.shippingCost,
+              totalAmount: order.totalAmount,
+              shippingStreet: order.shippingStreet ?? "",
+              shippingNumber: order.shippingNumber ?? "",
+              shippingComplement: order.shippingComplement,
+              shippingNeighborhood: order.shippingNeighborhood ?? "",
+              shippingCity: order.shippingCity ?? "",
+              shippingState: order.shippingState ?? "",
+              shippingCep: order.shippingCep ?? "",
+            });
+          } catch (emailError) {
+            // Não deixa falha de e-mail derrubar o webhook — o pedido já foi
+            // atualizado, o pior caso aqui é só não mandar a confirmação.
+            console.error("[mercadopago webhook] erro ao enviar e-mail de confirmação:", emailError);
+          }
+        }
       } else {
         console.warn(`[mercadopago webhook] pedido não encontrado: ${orderId}`);
       }

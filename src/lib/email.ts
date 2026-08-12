@@ -1,5 +1,6 @@
 import "server-only";
 import { Resend } from "resend";
+import { formatPrice } from "@/data/product-types";
 
 function getClient(): Resend {
   const apiKey = process.env.RESEND_API_KEY;
@@ -36,6 +37,91 @@ export async function sendPasswordResetEmail(to: string, resetUrl: string): Prom
   });
   if (error) {
     throw new Error(`Erro ao enviar e-mail: ${error.message}`);
+  }
+}
+
+export type OrderConfirmationData = {
+  customerName: string;
+  customerEmail: string;
+  orderId: string;
+  items: { title: string; optionLabel: string | null; price: number; quantity: number }[];
+  shippingCost: number;
+  totalAmount: number;
+  shippingStreet: string;
+  shippingNumber: string;
+  shippingComplement: string | null;
+  shippingNeighborhood: string;
+  shippingCity: string;
+  shippingState: string;
+  shippingCep: string;
+};
+
+export async function sendOrderConfirmationEmail(data: OrderConfirmationData): Promise<void> {
+  const resend = getClient();
+
+  const itemsHtml = data.items
+    .map(
+      (item) => `
+        <tr>
+          <td style="padding: 6px 0; color: #5c4630;">
+            ${item.quantity}x ${item.title}${item.optionLabel ? ` (${item.optionLabel})` : ""}
+          </td>
+          <td style="padding: 6px 0; text-align: right; color: #5c4630;">
+            ${formatPrice(item.price * item.quantity)}
+          </td>
+        </tr>`
+    )
+    .join("");
+
+  const cep = data.shippingCep.replace(/(\d{5})(\d{3})/, "$1-$2");
+
+  const { error } = await resend.emails.send({
+    from: getFromAddress(),
+    to: data.customerEmail,
+    subject: "Pagamento confirmado — Retalhos Arte 🎉",
+    html: `
+      <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; color: #5c4630;">
+        <h2 style="color: #5c4630;">Pedido confirmado, ${data.customerName.split(" ")[0]}!</h2>
+        <p>Recebemos seu pagamento e já vamos começar a fazer sua peça com carinho.</p>
+
+        <table style="width: 100%; border-collapse: collapse; margin-top: 16px;">
+          ${itemsHtml}
+          <tr>
+            <td style="padding: 6px 0; border-top: 1px solid #e8d9c8; color: #7a6249;">Frete</td>
+            <td style="padding: 6px 0; border-top: 1px solid #e8d9c8; text-align: right; color: #7a6249;">
+              ${data.shippingCost > 0 ? formatPrice(data.shippingCost) : "Grátis"}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 6px 0; font-weight: bold;">Total</td>
+            <td style="padding: 6px 0; text-align: right; font-weight: bold;">
+              ${formatPrice(data.totalAmount)}
+            </td>
+          </tr>
+        </table>
+
+        <p style="margin-top: 16px; color: #7a6249; font-size: 14px;">
+          Entrega em: ${data.shippingStreet}, ${data.shippingNumber}
+          ${data.shippingComplement ? ` — ${data.shippingComplement}` : ""}<br />
+          ${data.shippingNeighborhood} — ${data.shippingCity}/${data.shippingState}<br />
+          CEP ${cep}
+        </p>
+
+        <p style="margin-top: 16px;">
+          <a href="${process.env.NEXT_PUBLIC_SITE_URL || "https://retalhosarte.com.br"}/conta/pedidos"
+             style="display: inline-block; background: #7a4a2b; color: #fdf8f2; padding: 12px 24px; border-radius: 999px; text-decoration: none;">
+            Acompanhar meu pedido
+          </a>
+        </p>
+
+        <p style="color: #a08769; font-size: 12px; margin-top: 24px; border-top: 1px solid #e8d9c8; padding-top: 12px;">
+          Pedido #${data.orderId.slice(-8)} — Retalhos Arte, amigurumi feito à mão.
+        </p>
+      </div>
+    `,
+  });
+  if (error) {
+    throw new Error(`Erro ao enviar e-mail de confirmação: ${error.message}`);
   }
 }
 
