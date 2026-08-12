@@ -9,6 +9,7 @@ type ProductFormValues = {
   category: string;
   description: string;
   costPrice: number;
+  laborHours: number;
   price: number;
   weightGrams: number;
   lengthCm: number;
@@ -23,6 +24,7 @@ const defaultValues: ProductFormValues = {
   category: "",
   description: "",
   costPrice: 0,
+  laborHours: 0,
   price: 0,
   weightGrams: 300,
   lengthCm: 20,
@@ -32,7 +34,8 @@ const defaultValues: ProductFormValues = {
   images: [],
 };
 
-const MARGIN_PRESETS = [50, 100, 150, 200];
+const HOURLY_RATE_PRESETS = [15, 20, 25];
+const MARGIN_PRESETS = [20, 30, 40, 50];
 
 async function uploadFile(file: File): Promise<string> {
   const formData = new FormData();
@@ -54,14 +57,19 @@ export function ProductForm({
 }) {
   const router = useRouter();
   const [values, setValues] = useState<ProductFormValues>({ ...defaultValues, ...initial });
-  const [marginPercent, setMarginPercent] = useState(100);
+  const [hourlyRate, setHourlyRate] = useState(15);
+  const [marginPercent, setMarginPercent] = useState(30);
 
-  function applyMargin(costPrice: number, margin: number) {
-    setValues((v) => ({
-      ...v,
-      costPrice,
-      price: costPrice > 0 ? Math.round(costPrice * (1 + margin / 100) * 100) / 100 : v.price,
-    }));
+  function recalculatePrice(costPrice: number, laborHours: number, rate: number, margin: number) {
+    setValues((v) => {
+      const totalCost = costPrice + laborHours * rate;
+      return {
+        ...v,
+        costPrice,
+        laborHours,
+        price: totalCost > 0 ? Math.round(totalCost * (1 + margin / 100) * 100) / 100 : v.price,
+      };
+    });
   }
   const [coverUploading, setCoverUploading] = useState(false);
   const [galleryUploading, setGalleryUploading] = useState(false);
@@ -177,35 +185,98 @@ export function ProductForm({
         />
       </div>
 
-      <div className="rounded-xl border border-[#e8d9c8] bg-[#fdf8f2] p-4">
-        <label className="text-sm font-medium text-[#5c4630]">
-          Quanto custou pra fazer (material, etc.)
-        </label>
-        <input
-          type="number"
-          min={0}
-          step="0.01"
-          value={values.costPrice || ""}
-          onChange={(e) => applyMargin(Number(e.target.value), marginPercent)}
-          placeholder="Ex: 35.00"
-          className="mt-1 w-40 rounded-lg border border-[#e8d9c8] px-3 py-2 text-sm"
-        />
+      <div className="rounded-2xl border-2 border-[#e8d9c8] bg-[#fdf8f2] p-5">
+        <h2 className="font-serif text-lg font-semibold text-[#5c4630]">
+          Calculadora de preço
+        </h2>
+        <p className="mt-1 text-sm text-[#7a6249]">
+          Responde essas 3 perguntinhas que o preço final é calculado sozinho.
+        </p>
 
-        {values.costPrice > 0 && (
-          <div className="mt-3">
-            <label className="text-sm font-medium text-[#5c4630]">
-              Quanto quer ganhar em cima do custo
+        <div className="mt-4">
+          <label className="text-base font-medium text-[#5c4630]">
+            1. Quanto você gastou de material pra fazer essa peça?
+          </label>
+          <div className="mt-2 flex items-center gap-2">
+            <span className="text-lg text-[#7a6249]">R$</span>
+            <input
+              type="number"
+              inputMode="decimal"
+              min={0}
+              step="0.01"
+              value={values.costPrice || ""}
+              onChange={(e) =>
+                recalculatePrice(Number(e.target.value), values.laborHours, hourlyRate, marginPercent)
+              }
+              placeholder="Ex: 35,00"
+              className="w-32 rounded-lg border border-[#e8d9c8] px-3 py-3 text-lg"
+            />
+          </div>
+        </div>
+
+        <div className="mt-5">
+          <label className="text-base font-medium text-[#5c4630]">
+            2. Quantas horas você levou pra fazer?
+          </label>
+          <div className="mt-2 flex items-center gap-2">
+            <input
+              type="number"
+              inputMode="decimal"
+              min={0}
+              step="0.5"
+              value={values.laborHours || ""}
+              onChange={(e) =>
+                recalculatePrice(values.costPrice, Number(e.target.value), hourlyRate, marginPercent)
+              }
+              placeholder="Ex: 5"
+              className="w-24 rounded-lg border border-[#e8d9c8] px-3 py-3 text-lg"
+            />
+            <span className="text-lg text-[#7a6249]">horas</span>
+          </div>
+        </div>
+
+        {values.laborHours > 0 && (
+          <div className="mt-4">
+            <label className="text-base font-medium text-[#5c4630]">
+              Quanto vale a sua hora de trabalho?
             </label>
-            <div className="mt-1 flex flex-wrap items-center gap-2">
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {HOURLY_RATE_PRESETS.map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => {
+                    setHourlyRate(r);
+                    recalculatePrice(values.costPrice, values.laborHours, r, marginPercent);
+                  }}
+                  className={`rounded-full border-2 px-4 py-2 text-sm font-medium ${
+                    hourlyRate === r
+                      ? "border-[#7a4a2b] bg-[#f3e6d8] text-[#7a4a2b]"
+                      : "border-[#e8d9c8] text-[#a08769]"
+                  }`}
+                >
+                  R${r}/hora
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {(values.costPrice > 0 || values.laborHours > 0) && (
+          <div className="mt-5">
+            <label className="text-base font-medium text-[#5c4630]">
+              3. Quanto de lucro quer ganhar em cima disso?
+            </label>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               {MARGIN_PRESETS.map((m) => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => {
                     setMarginPercent(m);
-                    applyMargin(values.costPrice, m);
+                    recalculatePrice(values.costPrice, values.laborHours, hourlyRate, m);
                   }}
-                  className={`rounded-full border px-3 py-1 text-xs ${
+                  className={`rounded-full border-2 px-4 py-2 text-sm font-medium ${
                     marginPercent === m
                       ? "border-[#7a4a2b] bg-[#f3e6d8] text-[#7a4a2b]"
                       : "border-[#e8d9c8] text-[#a08769]"
@@ -214,40 +285,45 @@ export function ProductForm({
                   +{m}%
                 </button>
               ))}
-              <input
-                type="number"
-                min={0}
-                value={marginPercent}
-                onChange={(e) => {
-                  const m = Number(e.target.value);
-                  setMarginPercent(m);
-                  applyMargin(values.costPrice, m);
-                }}
-                className="w-20 rounded-lg border border-[#e8d9c8] px-2 py-1 text-sm"
-              />
-              <span className="text-sm text-[#a08769]">%</span>
             </div>
-            <p className="mt-2 text-xs text-[#a08769]">
-              Lucro de{" "}
-              {(values.costPrice * (marginPercent / 100)).toLocaleString("pt-BR", {
-                style: "currency",
-                currency: "BRL",
-              })}{" "}
-              — o preço abaixo já foi atualizado, mas pode editar na mão se quiser outro valor.
-            </p>
+
+            <div className="mt-4 rounded-xl bg-[#f3e6d8] p-4">
+              <p className="text-sm text-[#7a6249]">
+                Material: {values.costPrice.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                {values.laborHours > 0 && (
+                  <>
+                    {" "}
+                    + Trabalho: {values.laborHours}h × R${hourlyRate} ={" "}
+                    {(values.laborHours * hourlyRate).toLocaleString("pt-BR", {
+                      style: "currency",
+                      currency: "BRL",
+                    })}
+                  </>
+                )}
+              </p>
+              <p className="mt-2 text-lg font-semibold text-[#5c4630]">
+                Preço sugerido:{" "}
+                {values.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+              </p>
+              <p className="mt-1 text-xs text-[#a08769]">
+                Esse valor já apareceu sozinho no campo &ldquo;Preço final&rdquo; abaixo —
+                pode deixar assim ou mudar na mão se quiser outro número.
+              </p>
+            </div>
           </div>
         )}
 
-        <div className="mt-3">
-          <label className="text-sm font-medium text-[#5c4630]">Preço final pro cliente (R$)</label>
+        <div className="mt-5">
+          <label className="text-base font-medium text-[#5c4630]">Preço final pro cliente (R$)</label>
           <input
             type="number"
+            inputMode="decimal"
             min={0}
             step="0.01"
             value={values.price || ""}
             onChange={(e) => setValues({ ...values, price: Number(e.target.value) })}
-            placeholder="Ex: 89.90"
-            className="mt-1 w-40 rounded-lg border border-[#e8d9c8] px-3 py-2 text-sm"
+            placeholder="Ex: 89,90"
+            className="mt-2 w-40 rounded-lg border-2 border-[#7a4a2b] bg-white px-3 py-3 text-lg font-semibold"
           />
         </div>
       </div>

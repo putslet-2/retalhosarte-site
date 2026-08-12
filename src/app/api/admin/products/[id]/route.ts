@@ -6,6 +6,7 @@ type ProductInput = {
   category: string;
   description: string;
   costPrice?: number;
+  laborHours?: number;
   price: number;
   weightGrams?: number;
   lengthCm?: number;
@@ -54,6 +55,7 @@ export async function PATCH(
         priceFrom: body.price,
         priceTo: body.price,
         costPrice: body.costPrice || null,
+        laborHours: body.laborHours || null,
         image: body.image,
         weightGrams: body.weightGrams || 300,
         lengthCm: body.lengthCm || 20,

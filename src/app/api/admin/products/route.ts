@@ -7,6 +7,7 @@ type ProductInput = {
   category: string;
   description: string;
   costPrice?: number;
+  laborHours?: number;
   price: number;
   weightGrams?: number;
   lengthCm?: number;
@@ -59,6 +60,7 @@ export async function POST(request: Request) {
       priceFrom: body.price,
       priceTo: body.price,
       costPrice: body.costPrice || null,
+      laborHours: body.laborHours || null,
       mlItemId: `CUSTOM-${slug}`,
       image: body.image,
       weightGrams: body.weightGrams || 300,
