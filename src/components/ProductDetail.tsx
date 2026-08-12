@@ -83,8 +83,9 @@ export function ProductDetail({ product }: { product: Product }) {
         </h1>
         <p className="mt-3 text-[#7a6249]">{product.description}</p>
         <p className="mt-2 text-sm text-[#a08769]">
-          Feito com linha de amigurumi Círculo, enchimento de fibra siliconizada
-          hipoalergênica e olhos de segurança com trava.
+          Feito com linha de amigurumi Círculo 100% algodão — macia, resistente e
+          fácil de cuidar —, enchimento de fibra siliconizada hipoalergênica e
+          olhos de segurança com trava.
         </p>
 
         <div className="mt-6 flex flex-col gap-4">
