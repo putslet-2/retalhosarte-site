@@ -6,6 +6,10 @@ import { useState } from "react";
 import { useCart } from "@/lib/cart-context";
 import { formatPrice } from "@/data/product-types";
 
+// Peças são feitas sob encomenda — soma esse tempo de produção ao prazo de
+// transporte dos Correios pra não prometer um prazo total menor do que o real.
+const PRODUCTION_DAYS = 5;
+
 type AppliedCoupon = { code: string; discountAmount: number };
 type ShippingQuote = { service: string; serviceId: number; price: number; deliveryDays: number | null };
 type Address = {
@@ -341,12 +345,18 @@ export function CartView() {
                     />
                     {q.service}
                     {q.deliveryDays && (
-                      <span className="text-xs text-[#a08769]">~{q.deliveryDays} dias úteis</span>
+                      <span className="text-xs text-[#a08769]">
+                        prazo total ~{q.deliveryDays + PRODUCTION_DAYS} dias
+                      </span>
                     )}
                   </span>
                   <span className="font-medium text-[#5c4630]">{formatPrice(q.price)}</span>
                 </label>
               ))}
+              <p className="mt-1 text-xs text-[#a08769]">
+                Prazo inclui ~{PRODUCTION_DAYS} dias de produção (peças são feitas sob
+                encomenda) + o tempo de transporte dos Correios.
+              </p>
             </div>
           )}
         </div>
