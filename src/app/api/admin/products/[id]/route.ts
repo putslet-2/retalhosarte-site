@@ -64,6 +64,14 @@ export async function PATCH(
         },
       },
     }),
+    // O formulário do admin só edita um preço só (sem variações por cor/tamanho).
+    // Se o produto tiver variações antigas com preço próprio, sincroniza todas
+    // com esse mesmo preço — senão a página do produto mostra o preço da
+    // variação (desatualizado) em vez do preço editado aqui.
+    prisma.productOption.updateMany({
+      where: { productId: id },
+      data: { price: body.price },
+    }),
   ]);
 
   return NextResponse.json({ ok: true });
