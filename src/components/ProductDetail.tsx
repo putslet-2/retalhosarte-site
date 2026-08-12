@@ -82,6 +82,10 @@ export function ProductDetail({ product }: { product: Product }) {
           {product.title}
         </h1>
         <p className="mt-3 text-[#7a6249]">{product.description}</p>
+        <p className="mt-2 text-sm text-[#a08769]">
+          Feito com linha de amigurumi Círculo e enchimento de fibra siliconizada
+          hipoalergênica.
+        </p>
 
         <div className="mt-6 flex flex-col gap-4">
           <p className="text-2xl font-semibold text-[#7a4a2b]">{formatPrice(price)}</p>
