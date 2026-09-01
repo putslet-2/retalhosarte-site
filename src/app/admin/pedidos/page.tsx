@@ -47,10 +47,14 @@ export default async function AdminOrdersPage() {
                 <span className="text-lg font-semibold text-[#5c4630]">
                   {formatPrice(order.totalAmount)}
                 </span>
-                {order.shippingService && (
-                  <p className="text-xs text-[#a08769]">
-                    Frete {order.shippingService}: {formatPrice(order.shippingCost)}
-                  </p>
+                {order.shippingService === "RETIRADA" ? (
+                  <p className="text-xs text-[#a08769]">Retirada em mãos</p>
+                ) : (
+                  order.shippingService && (
+                    <p className="text-xs text-[#a08769]">
+                      Frete {order.shippingService}: {formatPrice(order.shippingCost)}
+                    </p>
+                  )
                 )}
               </div>
             </div>
@@ -77,7 +81,11 @@ export default async function AdminOrdersPage() {
             )}
 
             <div className="mt-3 flex items-center justify-between border-t border-[#e8d9c8] pt-3">
-              {order.trackingCode ? (
+              {order.shippingService === "RETIRADA" ? (
+                <span className="text-sm text-[#5c4630]">
+                  Retirada em mãos — combine local e horário com o cliente.
+                </span>
+              ) : order.trackingCode ? (
                 <div className="text-sm text-[#5c4630]">
                   <p>
                     Rastreio: <span className="font-medium">{order.trackingCode}</span>

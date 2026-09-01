@@ -65,15 +65,17 @@ export async function POST(request: Request) {
       { status: 401 }
     );
   }
+  const isPickup = shipping?.service === "RETIRADA";
   if (
-    !shipping?.cep ||
-    !shipping.street ||
-    !shipping.number ||
-    !shipping.neighborhood ||
-    !shipping.city ||
-    !shipping.state ||
-    !shipping.service ||
-    !Number.isFinite(shipping.serviceId)
+    !isPickup &&
+    (!shipping?.cep ||
+      !shipping.street ||
+      !shipping.number ||
+      !shipping.neighborhood ||
+      !shipping.city ||
+      !shipping.state ||
+      !shipping.service ||
+      !Number.isFinite(shipping.serviceId))
   ) {
     return NextResponse.json({ error: "Endereço de entrega/frete incompleto." }, { status: 400 });
   }
@@ -96,29 +98,34 @@ export async function POST(request: Request) {
   const subtotal = resolvedItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
 
   // O frete nunca é confiado do cliente — recalcula a partir do CEP e dos
-  // itens reais, igual já é feito com o preço de cada produto.
-  const packages: ShippingPackage[] = resolvedItems.map((i) => ({
-    weightGrams: i.weightGrams,
-    lengthCm: i.lengthCm,
-    widthCm: i.widthCm,
-    heightCm: i.heightCm,
-    quantity: i.quantity,
-    insuranceValue: i.price,
-  }));
+  // itens reais, igual já é feito com o preço de cada produto. Retirada em
+  // mãos não passa pelos Correios, então não tem custo nem recálculo.
   let shippingCost: number;
-  try {
-    const quotes = await calculateShipping(shipping.cep, packages);
-    const match = quotes.find((q) => q.serviceId === shipping.serviceId);
-    if (!match) {
-      return NextResponse.json(
-        { error: "Opção de frete não disponível mais para esse CEP. Recalcule o frete." },
-        { status: 400 }
-      );
+  if (isPickup) {
+    shippingCost = 0;
+  } else {
+    const packages: ShippingPackage[] = resolvedItems.map((i) => ({
+      weightGrams: i.weightGrams,
+      lengthCm: i.lengthCm,
+      widthCm: i.widthCm,
+      heightCm: i.heightCm,
+      quantity: i.quantity,
+      insuranceValue: i.price,
+    }));
+    try {
+      const quotes = await calculateShipping(shipping.cep, packages);
+      const match = quotes.find((q) => q.serviceId === shipping.serviceId);
+      if (!match) {
+        return NextResponse.json(
+          { error: "Opção de frete não disponível mais para esse CEP. Recalcule o frete." },
+          { status: 400 }
+        );
+      }
+      shippingCost = match.price;
+    } catch (error) {
+      console.error("Erro ao recalcular frete no checkout:", error);
+      return NextResponse.json({ error: "Não foi possível confirmar o frete." }, { status: 500 });
     }
-    shippingCost = match.price;
-  } catch (error) {
-    console.error("Erro ao recalcular frete no checkout:", error);
-    return NextResponse.json({ error: "Não foi possível confirmar o frete." }, { status: 500 });
   }
 
   let discountAmount = 0;
@@ -162,14 +169,14 @@ export async function POST(request: Request) {
       couponCode: validCouponCode,
       discountAmount,
       status: "pending",
-      shippingCep: shipping.cep.replace(/\D/g, ""),
-      shippingStreet: shipping.street,
-      shippingNumber: shipping.number,
-      shippingComplement: shipping.complement || null,
-      shippingNeighborhood: shipping.neighborhood,
-      shippingCity: shipping.city,
-      shippingState: shipping.state,
-      shippingService: shipping.service,
+      shippingCep: isPickup ? null : shipping.cep.replace(/\D/g, ""),
+      shippingStreet: isPickup ? null : shipping.street,
+      shippingNumber: isPickup ? null : shipping.number,
+      shippingComplement: isPickup ? null : shipping.complement || null,
+      shippingNeighborhood: isPickup ? null : shipping.neighborhood,
+      shippingCity: isPickup ? null : shipping.city,
+      shippingState: isPickup ? null : shipping.state,
+      shippingService: isPickup ? "RETIRADA" : shipping.service,
       shippingCost,
       items: {
         create: resolvedItems.map((i) => ({

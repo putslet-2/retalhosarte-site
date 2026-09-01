@@ -47,6 +47,7 @@ export type OrderConfirmationData = {
   items: { title: string; optionLabel: string | null; price: number; quantity: number }[];
   shippingCost: number;
   totalAmount: number;
+  isPickup: boolean;
   shippingStreet: string;
   shippingNumber: string;
   shippingComplement: string | null;
@@ -101,10 +102,14 @@ export async function sendOrderConfirmationEmail(data: OrderConfirmationData): P
         </table>
 
         <p style="margin-top: 16px; color: #7a6249; font-size: 14px;">
-          Entrega em: ${data.shippingStreet}, ${data.shippingNumber}
+          ${
+            data.isPickup
+              ? "Retirada em mãos — vamos combinar o local e horário com você pelo WhatsApp."
+              : `Entrega em: ${data.shippingStreet}, ${data.shippingNumber}
           ${data.shippingComplement ? ` — ${data.shippingComplement}` : ""}<br />
           ${data.shippingNeighborhood} — ${data.shippingCity}/${data.shippingState}<br />
-          CEP ${cep}
+          CEP ${cep}`
+          }
         </p>
 
         <p style="margin-top: 16px;">

@@ -49,6 +49,7 @@ export function CartView() {
   const [couponError, setCouponError] = useState<string | null>(null);
   const [couponLoading, setCouponLoading] = useState(false);
 
+  const [deliveryMethod, setDeliveryMethod] = useState<"entrega" | "retirada">("entrega");
   const [address, setAddress] = useState<Address>(emptyAddress);
   const [cepLoading, setCepLoading] = useState(false);
   const [shippingQuotes, setShippingQuotes] = useState<ShippingQuote[] | null>(null);
@@ -56,10 +57,11 @@ export function CartView() {
   const [shippingLoading, setShippingLoading] = useState(false);
   const [shippingError, setShippingError] = useState<string | null>(null);
 
+  const isPickup = deliveryMethod === "retirada";
   const discount = appliedCoupon?.discountAmount ?? 0;
   const productTotal = Math.max(totalPrice - discount, 0);
   const freeShipping = productTotal >= FREE_SHIPPING_THRESHOLD;
-  const shippingCost = freeShipping ? 0 : (selectedShipping?.price ?? 0);
+  const shippingCost = isPickup ? 0 : freeShipping ? 0 : (selectedShipping?.price ?? 0);
   const finalTotal = productTotal + shippingCost;
 
   async function handleCepBlur() {
@@ -157,13 +159,15 @@ export function CartView() {
       setError("A senha precisa ter pelo menos 6 caracteres.");
       return;
     }
-    if (!address.cep || !address.street || !address.number || !address.city || !address.state) {
-      setError("Preencha o endereço de entrega completo.");
-      return;
-    }
-    if (!selectedShipping) {
-      setError("Calcule e escolha uma opção de frete para continuar.");
-      return;
+    if (!isPickup) {
+      if (!address.cep || !address.street || !address.number || !address.city || !address.state) {
+        setError("Preencha o endereço de entrega completo.");
+        return;
+      }
+      if (!selectedShipping) {
+        setError("Calcule e escolha uma opção de frete para continuar.");
+        return;
+      }
     }
     setLoading(true);
     try {
@@ -174,11 +178,13 @@ export function CartView() {
           items: items.map((i) => ({ key: i.key, quantity: i.quantity })),
           buyer,
           couponCode: appliedCoupon?.code,
-          shipping: {
-            ...address,
-            service: selectedShipping.service,
-            serviceId: selectedShipping.serviceId,
-          },
+          shipping: isPickup
+            ? { ...emptyAddress, service: "RETIRADA", serviceId: 0 }
+            : {
+                ...address,
+                service: selectedShipping!.service,
+                serviceId: selectedShipping!.serviceId,
+              },
         }),
       });
       if (!res.ok) {
@@ -279,8 +285,40 @@ export function CartView() {
         </div>
 
         <div className="mt-4 border-t border-[#e8d9c8] pt-4">
-          <label className="text-sm font-medium text-[#5c4630]">Endereço de entrega</label>
-          <div className="mt-1 flex flex-col gap-2">
+          <label className="text-sm font-medium text-[#5c4630]">Como você quer receber?</label>
+          <div className="mt-1 flex gap-2">
+            <button
+              type="button"
+              onClick={() => setDeliveryMethod("entrega")}
+              className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium ${
+                deliveryMethod === "entrega"
+                  ? "border-[#7a4a2b] bg-[#f3e6d8] text-[#7a4a2b]"
+                  : "border-[#e8d9c8] text-[#7a6249]"
+              }`}
+            >
+              Entrega (Correios)
+            </button>
+            <button
+              type="button"
+              onClick={() => setDeliveryMethod("retirada")}
+              className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium ${
+                deliveryMethod === "retirada"
+                  ? "border-[#7a4a2b] bg-[#f3e6d8] text-[#7a4a2b]"
+                  : "border-[#e8d9c8] text-[#7a6249]"
+              }`}
+            >
+              Retirar em mãos
+            </button>
+          </div>
+
+          {isPickup ? (
+            <p className="mt-2 text-xs text-[#a08769]">
+              Sem custo de frete. Depois da compra, combine o local e horário da retirada
+              direto com a vendedora pelo WhatsApp.
+            </p>
+          ) : (
+          <>
+          <div className="mt-3 flex flex-col gap-2">
             <div className="flex gap-2">
               <input
                 placeholder="CEP"
@@ -381,6 +419,8 @@ export function CartView() {
               )}
             </div>
           )}
+          </>
+          )}
         </div>
 
         <div className="mt-4 flex flex-col gap-1 border-t border-[#e8d9c8] pt-4">
@@ -394,13 +434,20 @@ export function CartView() {
               <span>-{formatPrice(discount)}</span>
             </div>
           )}
-          {selectedShipping && (
+          {isPickup ? (
             <div className="flex justify-between text-sm text-[#7a6249]">
-              <span>Frete ({selectedShipping.service})</span>
-              <span className={freeShipping ? "font-medium text-[#7a4a2b]" : ""}>
-                {freeShipping ? "Grátis" : formatPrice(shippingCost)}
-              </span>
+              <span>Retirada em mãos</span>
+              <span className="font-medium text-[#7a4a2b]">Grátis</span>
             </div>
+          ) : (
+            selectedShipping && (
+              <div className="flex justify-between text-sm text-[#7a6249]">
+                <span>Frete ({selectedShipping.service})</span>
+                <span className={freeShipping ? "font-medium text-[#7a4a2b]" : ""}>
+                  {freeShipping ? "Grátis" : formatPrice(shippingCost)}
+                </span>
+              </div>
+            )
           )}
           <div className="flex justify-between text-lg font-semibold text-[#5c4630]">
             <span>Total</span>

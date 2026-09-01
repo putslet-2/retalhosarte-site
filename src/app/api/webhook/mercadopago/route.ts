@@ -58,6 +58,7 @@ export async function POST(request: Request) {
               })),
               shippingCost: order.shippingCost,
               totalAmount: order.totalAmount,
+              isPickup: order.shippingService === "RETIRADA",
               shippingStreet: order.shippingStreet ?? "",
               shippingNumber: order.shippingNumber ?? "",
               shippingComplement: order.shippingComplement,
