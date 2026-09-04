@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/promo-email",
+      "schedule": "0 17 * * 5"
+    }
+  ]
+}
