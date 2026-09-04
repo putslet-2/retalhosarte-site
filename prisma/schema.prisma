@@ -157,3 +157,14 @@ model OrderItem {
   product   Product? @relation(fields: [productId], references: [id])
   productId String?
 }
+
+// Contagem simples de acessos ao site — sem cookie/sessão, só registra
+// qual página foi vista e quando. Usado pra mostrar visitas no admin.
+model PageView {
+  id        String   @id @default(cuid())
+  path      String
+  createdAt DateTime @default(now())
+
+  @@index([path])
+  @@index([createdAt])
+}

@@ -8,6 +8,7 @@ const links = [
   { href: "/admin/produtos", label: "Produtos" },
   { href: "/admin/clientes", label: "Clientes" },
   { href: "/admin/cupons", label: "Cupons" },
+  { href: "/admin/analytics", label: "Acessos" },
 ];
 
 export function AdminNav() {

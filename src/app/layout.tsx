@@ -6,6 +6,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { PromoBanner } from "@/components/PromoBanner";
+import { PageViewTracker } from "@/components/PageViewTracker";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -40,6 +41,7 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col bg-[#fdf8f2] text-[#5c4630]">
         <CartProvider>
+          <PageViewTracker />
           <PromoBanner />
           <Header />
           <main className="flex-1">{children}</main>
