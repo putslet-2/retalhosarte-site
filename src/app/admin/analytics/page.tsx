@@ -18,6 +18,12 @@ function toWhatsAppHref(phone: string, name: string) {
   return `https://wa.me/${withCountry}?text=${encodeURIComponent(message)}`;
 }
 
+function toEmailHref(email: string, name: string) {
+  const subject = "Posso te ajudar a finalizar sua compra? — Retalhos Arte";
+  const body = `Oi ${name.split(" ")[0]}!\n\nVi que você deu uma passadinha na Retalhos Arte e queria saber se posso te ajudar a finalizar sua compra :)\n\nQualquer dúvida, é só responder esse e-mail.`;
+  return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 function prettifyPath(path: string): string {
   if (path === "/") return "Início";
   if (path.startsWith("/produtos/")) return `Produto: ${path.replace("/produtos/", "")}`;
@@ -166,14 +172,22 @@ export default async function AdminAnalyticsPage() {
                 ))}
               </ul>
 
-              <a
-                href={toWhatsAppHref(order.customer.phone, order.customer.name)}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-3 inline-block rounded-full bg-[#25D366] px-4 py-1.5 text-sm font-medium text-white hover:opacity-90"
-              >
-                Chamar no WhatsApp →
-              </a>
+              <div className="mt-3 flex gap-2">
+                <a
+                  href={toWhatsAppHref(order.customer.phone, order.customer.name)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-block rounded-full bg-[#25D366] px-4 py-1.5 text-sm font-medium text-white hover:opacity-90"
+                >
+                  Chamar no WhatsApp →
+                </a>
+                <a
+                  href={toEmailHref(order.customer.email, order.customer.name)}
+                  className="inline-block rounded-full border border-[#7a4a2b] px-4 py-1.5 text-sm font-medium text-[#7a4a2b] hover:bg-[#f3e6d8]"
+                >
+                  Mandar e-mail →
+                </a>
+              </div>
             </li>
           ))}
 
