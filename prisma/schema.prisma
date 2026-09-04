@@ -125,6 +125,10 @@ model Order {
   trackingCode       String?
   labelUrl           String?
 
+  // Controla o e-mail de "carrinho abandonado" (cron diário) — evita
+  // mandar mais de uma vez pro mesmo pedido.
+  abandonedCartEmailSentAt DateTime?
+
   customer   Customer @relation(fields: [customerId], references: [id])
   customerId String
 

@@ -215,6 +215,71 @@ export async function sendNewOrderNotificationToOwners(
   }
 }
 
+export type AbandonedCartData = {
+  customerName: string;
+  customerEmail: string;
+  orderId: string;
+  items: { title: string; optionLabel: string | null; slug: string | null }[];
+  wasRejected: boolean;
+};
+
+/** Manda um lembrete pra quem chegou a ir pro pagamento mas não terminou a
+ * compra (carrinho abandonado) ou teve o pagamento recusado. Disparado pelo
+ * cron diário em /api/cron/abandoned-cart. */
+export async function sendAbandonedCartEmail(data: AbandonedCartData): Promise<void> {
+  const resend = getClient();
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://retalhosarte.com.br";
+
+  const itemsHtml = data.items
+    .map((item) => {
+      const label = `${item.title}${item.optionLabel ? ` (${item.optionLabel})` : ""}`;
+      return item.slug
+        ? `<li><a href="${siteUrl}/produtos/${item.slug}" style="color: #7a4a2b;">${label}</a></li>`
+        : `<li>${label}</li>`;
+    })
+    .join("");
+
+  const intro = data.wasRejected
+    ? "Vi que seu pagamento não foi aprovado — pode ter sido algum detalhe do cartão. Quer tentar de novo?"
+    : "Vi que você deu uma passadinha e deixou esses queridos no carrinho. Ainda dá tempo!";
+
+  const { error } = await resend.emails.send({
+    from: getFromAddress(),
+    to: data.customerEmail,
+    subject: "Esqueceu algo no carrinho? 🧶",
+    html: `
+      <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; color: #5c4630;">
+        <h2 style="color: #5c4630;">Oi, ${data.customerName.split(" ")[0]}!</h2>
+        <p>${intro}</p>
+
+        <ul style="margin-top: 16px; padding-left: 20px;">
+          ${itemsHtml}
+        </ul>
+
+        <p style="margin-top: 16px; font-size: 14px; color: #7a6249;">
+          Use o cupom <strong>INAUGURACAO10</strong> e ganhe desconto em compras acima de
+          R$250 — e frete grátis acima de R$350.
+        </p>
+
+        <p style="margin-top: 16px;">
+          <a href="${siteUrl}/produtos"
+             style="display: inline-block; background: #7a4a2b; color: #fdf8f2; padding: 12px 24px; border-radius: 999px; text-decoration: none;">
+            Voltar pra loja
+          </a>
+        </p>
+
+        <p style="color: #a08769; font-size: 12px; margin-top: 24px; border-top: 1px solid #e8d9c8; padding-top: 12px;">
+          Qualquer dúvida, é só responder esse e-mail — as peças são feitas à mão, com
+          muito carinho, sob encomenda.
+        </p>
+      </div>
+    `,
+  });
+  if (error) {
+    throw new Error(`Erro ao enviar e-mail de carrinho abandonado: ${error.message}`);
+  }
+}
+
 const BATCH_SIZE = 100; // limite da API de batch da Resend
 
 function chunk<T>(items: T[], size: number): T[][] {
