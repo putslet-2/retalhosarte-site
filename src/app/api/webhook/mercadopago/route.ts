@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { Payment } from "mercadopago";
 import { getMercadoPagoClient } from "@/lib/mercadopago";
 import { prisma } from "@/lib/db";
-import { sendOrderConfirmationEmail } from "@/lib/email";
+import { sendOrderConfirmationEmail, sendNewOrderNotificationToOwners } from "@/lib/email";
 
 /**
  * Mercado Pago chama essa rota (IPN/webhook) quando o status de um pagamento muda.
@@ -45,32 +45,43 @@ export async function POST(request: Request) {
         });
 
         if (payment.status === "approved" && !wasAlreadyApproved) {
+          const emailData = {
+            customerName: order.customer.name,
+            customerEmail: order.customer.email,
+            orderId: order.id,
+            items: order.items.map((i) => ({
+              title: i.title,
+              optionLabel: i.optionLabel,
+              price: i.price,
+              quantity: i.quantity,
+            })),
+            shippingCost: order.shippingCost,
+            totalAmount: order.totalAmount,
+            isPickup: order.shippingService === "RETIRADA",
+            shippingStreet: order.shippingStreet ?? "",
+            shippingNumber: order.shippingNumber ?? "",
+            shippingComplement: order.shippingComplement,
+            shippingNeighborhood: order.shippingNeighborhood ?? "",
+            shippingCity: order.shippingCity ?? "",
+            shippingState: order.shippingState ?? "",
+            shippingCep: order.shippingCep ?? "",
+          };
+
           try {
-            await sendOrderConfirmationEmail({
-              customerName: order.customer.name,
-              customerEmail: order.customer.email,
-              orderId: order.id,
-              items: order.items.map((i) => ({
-                title: i.title,
-                optionLabel: i.optionLabel,
-                price: i.price,
-                quantity: i.quantity,
-              })),
-              shippingCost: order.shippingCost,
-              totalAmount: order.totalAmount,
-              isPickup: order.shippingService === "RETIRADA",
-              shippingStreet: order.shippingStreet ?? "",
-              shippingNumber: order.shippingNumber ?? "",
-              shippingComplement: order.shippingComplement,
-              shippingNeighborhood: order.shippingNeighborhood ?? "",
-              shippingCity: order.shippingCity ?? "",
-              shippingState: order.shippingState ?? "",
-              shippingCep: order.shippingCep ?? "",
-            });
+            await sendOrderConfirmationEmail(emailData);
           } catch (emailError) {
             // Não deixa falha de e-mail derrubar o webhook — o pedido já foi
             // atualizado, o pior caso aqui é só não mandar a confirmação.
             console.error("[mercadopago webhook] erro ao enviar e-mail de confirmação:", emailError);
+          }
+
+          try {
+            await sendNewOrderNotificationToOwners({
+              ...emailData,
+              customerPhone: order.customer.phone,
+            });
+          } catch (emailError) {
+            console.error("[mercadopago webhook] erro ao avisar dona do pedido novo:", emailError);
           }
         }
       } else {

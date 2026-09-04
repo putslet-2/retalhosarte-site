@@ -130,6 +130,91 @@ export async function sendOrderConfirmationEmail(data: OrderConfirmationData): P
   }
 }
 
+// Quem recebe o aviso de "novo pedido pago" — dono(a) do negócio, não o cliente.
+const OWNER_NOTIFICATION_EMAILS = ["retalhosartevana@gmail.com", "leticiaretalhosarte@gmail.com"];
+
+export type OwnerOrderNotificationData = OrderConfirmationData & { customerPhone: string };
+
+/** Avisa a dona da loja assim que um pedido é pago, pra ela já saber que
+ * precisa começar a fazer a peça. Manda pros dois e-mails cadastrados. */
+export async function sendNewOrderNotificationToOwners(
+  data: OwnerOrderNotificationData
+): Promise<void> {
+  const resend = getClient();
+
+  const itemsHtml = data.items
+    .map(
+      (item) => `
+        <tr>
+          <td style="padding: 6px 0; color: #5c4630;">
+            ${item.quantity}x ${item.title}${item.optionLabel ? ` (${item.optionLabel})` : ""}
+          </td>
+          <td style="padding: 6px 0; text-align: right; color: #5c4630;">
+            ${formatPrice(item.price * item.quantity)}
+          </td>
+        </tr>`
+    )
+    .join("");
+
+  const cep = data.shippingCep.replace(/(\d{5})(\d{3})/, "$1-$2");
+
+  const { error } = await resend.emails.send({
+    from: getFromAddress(),
+    to: OWNER_NOTIFICATION_EMAILS,
+    subject: `🎉 Novo pedido pago — ${data.customerName}`,
+    html: `
+      <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; color: #5c4630;">
+        <h2 style="color: #5c4630;">Novo pedido pago!</h2>
+        <p>
+          <strong>${data.customerName}</strong><br />
+          ${data.customerEmail} · ${data.customerPhone}
+        </p>
+
+        <table style="width: 100%; border-collapse: collapse; margin-top: 16px;">
+          ${itemsHtml}
+          <tr>
+            <td style="padding: 6px 0; border-top: 1px solid #e8d9c8; color: #7a6249;">Frete</td>
+            <td style="padding: 6px 0; border-top: 1px solid #e8d9c8; text-align: right; color: #7a6249;">
+              ${data.shippingCost > 0 ? formatPrice(data.shippingCost) : "Grátis"}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 6px 0; font-weight: bold;">Total</td>
+            <td style="padding: 6px 0; text-align: right; font-weight: bold;">
+              ${formatPrice(data.totalAmount)}
+            </td>
+          </tr>
+        </table>
+
+        <p style="margin-top: 16px; color: #7a6249; font-size: 14px;">
+          ${
+            data.isPickup
+              ? "Retirada em mãos — combinar local e horário com a cliente."
+              : `Entrega em: ${data.shippingStreet}, ${data.shippingNumber}
+          ${data.shippingComplement ? ` — ${data.shippingComplement}` : ""}<br />
+          ${data.shippingNeighborhood} — ${data.shippingCity}/${data.shippingState}<br />
+          CEP ${cep}`
+          }
+        </p>
+
+        <p style="margin-top: 16px;">
+          <a href="${process.env.NEXT_PUBLIC_SITE_URL || "https://retalhosarte.com.br"}/admin/pedidos"
+             style="display: inline-block; background: #7a4a2b; color: #fdf8f2; padding: 12px 24px; border-radius: 999px; text-decoration: none;">
+            Ver no admin
+          </a>
+        </p>
+
+        <p style="color: #a08769; font-size: 12px; margin-top: 24px; border-top: 1px solid #e8d9c8; padding-top: 12px;">
+          Pedido #${data.orderId.slice(-8)}
+        </p>
+      </div>
+    `,
+  });
+  if (error) {
+    throw new Error(`Erro ao enviar aviso de novo pedido: ${error.message}`);
+  }
+}
+
 const BATCH_SIZE = 100; // limite da API de batch da Resend
 
 function chunk<T>(items: T[], size: number): T[][] {
